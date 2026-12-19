@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.2.0">
+<meta name="app-version" content="1.3.0">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -316,6 +316,13 @@ tr.palm-photo-row td{background:#fbfaf2;text-align:left;padding:10px}
 .logrow{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eef0e2;font-size:13.5px;line-height:1.5}
 .logrow:last-child{border-bottom:0}
 .logrow time{flex:0 0 118px;color:var(--muted);font-weight:700;font-size:12px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eef0e2}
+.checkrow:last-child{border-bottom:0}
+.checkrow .tx{flex:1;min-width:0}
+.checkrow .tx b{display:block;color:var(--green);font-size:15px}
+.checkrow .tx span{color:var(--muted);font-size:13px;display:block;line-height:1.45;word-break:break-word}
+.checkrow select{flex:0 0 auto;max-width:132px;padding:9px 8px;border:1.5px solid var(--sage-line);border-radius:11px;background:#fffdf6;font-weight:700;font-size:13px}
+#deviceTestPreview{width:100%;border-radius:14px;border:1.5px solid var(--sage-line);margin-top:12px}
 @media(max-width:480px){.logrow{flex-direction:column;gap:2px}.logrow time{flex:none}}
 .trendwrap{background:#fffdf6;border:1.5px solid var(--sage-line);border-radius:16px;padding:12px}
 .trendwrap svg{width:100%;height:auto;display:block}
@@ -594,6 +601,23 @@ tr.palm-photo-row td{background:#fbfaf2;text-align:left;padding:10px}
           <p class="muted" style="margin-top:12px">Foto asli tersimpan bersih tanpa watermark di IndexedDB HP ini. Watermark hanya dibuat pada salinan unduhan / ZIP foto watermark — berisi kebun, blok, titik, bagian &amp; field/pokok, koordinat, waktu, dan keterangan. Koordinat dapat dikoreksi sebelum ekspor.</p>
         </div>
 
+      <div class="card" id="deviceCheckCard">
+        <h3>Checklist Uji Perangkat</h3>
+        <p class="hint">Uji di HP yang akan dipakai ke lapangan: kamera, GPS, EXIF, watermark, restore ZIP, dan import identitas AgroCore. Status dan hasil tes tersimpan di perangkat ini dan ikut export JSON. Tes foto di sini tidak menambah foto ke titik mana pun.</p>
+        <div class="kv"><span>Kemajuan uji</span><b id="deviceTestSummary">0/6 lulus</b></div>
+        <div id="deviceChecklist"></div>
+        <div class="stack" style="margin-top:14px">
+          <button class="btn" id="deviceGpsTest">Tes GPS Sekarang</button>
+          <div class="btnrow">
+            <label class="filelabel">Tes Kamera + Watermark<input type="file" id="deviceCameraTest" accept="image/*" capture="environment"></label>
+            <label class="filelabel">Tes Foto Galeri (EXIF)<input type="file" id="deviceGalleryTest" accept="image/*"></label>
+          </div>
+          <label class="filelabel">Tes Restore ZIP (preview + checksum, tanpa pulihkan)<input type="file" id="deviceZipTest" accept=".zip,application/zip"></label>
+          <button class="btn soft" id="deviceIdentitasCheck">Cek Import Identitas AgroCore</button>
+        </div>
+        <p class="muted" id="deviceTestStatus" style="margin-top:12px">Mulai dari Tes GPS di area terbuka, lalu Tes Kamera. Hasilnya langsung tercatat pada checklist di atas.</p>
+        <img id="deviceTestPreview" alt="Pratinjau foto uji perangkat ber-watermark" hidden>
+      </div>
       <div class="card">
         <h3>Rekap Foto &amp; Backup</h3>
         <div class="kv"><span>Dokumentasi tersimpan</span><b id="photoStats">0 foto</b></div>
@@ -611,7 +635,7 @@ tr.palm-photo-row td{background:#fbfaf2;text-align:left;padding:10px}
         <div class="flow"><div>Observasi<br>di HP ini</div><span>→</span><div>Export JSON<br>+ ID blok</div><span>→</span><div>Terima Update<br>di AgroCore</div><span>→</span><div>Riwayat blok<br>SPH aman</div></div>
         <div class="stack">
           <button class="exportrow amber" data-gen-eval="kegiatan"><span class="ic">EV</span><span><b>Generate Evaluasi Sementara</b><span>Dokumen A4 langsung: preview, Download PDF &amp; Word</span></span><span class="chev">›</span></button>
-          <button class="exportrow" id="json"><span class="ic">{ }</span><span><b>Ekspor JSON</b><span>Agronomi (hitam/matang/bakal buah) + evaluasi manajemen + tindak lanjut + ID blok</span></span><span class="chev">›</span></button>
+          <button class="exportrow" id="json"><span class="ic">{ }</span><span><b>Ekspor JSON</b><span>Siap Terima Update AgroCore: ID pelanggan/kebun/blok, titik, generatif, defisiensi, manajemen/tindak lanjut, relasi foto, garis waktu per blok</span></span><span class="chev">›</span></button>
           <button class="exportrow" id="csv"><span class="ic">CSV</span><span><b>Ekspor CSV</b><span>Baris agronomi dan manajemen dalam satu file spreadsheet</span></span><span class="chev">›</span></button>
           <button class="exportrow" id="copy"><span class="ic">⧉</span><span><b>Salin data untuk ChatGPT</b><span>Salin JSON ke clipboard</span></span><span class="chev">›</span></button>
           <label class="filelabel">Impor cadangan JSON<input type="file" id="import" accept=".json,application/json"></label>
@@ -856,7 +880,7 @@ tr.palm-photo-row td{background:#fbfaf2;text-align:left;padding:10px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.3.0';
 const APP_BUILD='2026-12-19';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -946,6 +970,10 @@ function migrate(){db.prep=db.prep||{};
   if(!Array.isArray(db.exportQueue))db.exportQueue=[];
   if(!db.system||typeof db.system!=='object')db.system={};
   ['lastZipAt','lastSnapshotAt','lastChangeAt'].forEach(k=>{if(!db.system[k])db.system[k]=''});
+  if(!db.ujiPerangkat||typeof db.ujiPerangkat!=='object')db.ujiPerangkat={};
+  ['kamera','gps','exif','watermark','restoreZip','importIdentitas'].forEach(k=>{
+    if(!db.ujiPerangkat[k]||typeof db.ujiPerangkat[k]!=='object')
+      db.ujiPerangkat[k]={status:'belum',detail:'',at:''}});
   if(!Array.isArray(db.evaluasiSementara))db.evaluasiSementara=[];
   if(db.evaluasiAktif!==null&&typeof db.evaluasiAktif!=='object')db.evaluasiAktif=null;
   if(typeof sanitizeEvaluasi==='function'){
@@ -1830,6 +1858,8 @@ function exportMgmt(m){
     terbuka:m.status!=='Selesai',
     jumlahFoto:m.foto.length,
     foto:m.foto.map(p=>({...photoMeta(p,m),evaluasiId:m.id,
+      idPelanggan:db.meta.idPelanggan||'',idKebun:db.meta.idKebun||'',
+      idBlok:m.idBlok||'',blok:m.blok||'',
       kategoriManajemen:m.kategori,lokasi:mgmtLokasiText(m)}))}}
 
 /* ---------- export / import ---------- */
@@ -1842,19 +1872,96 @@ function exportData(){
   const obs=db.records.map(r=>{
       ensurePhotoFields(r);
       const rest={...r};delete rest.foto;
-      return{...rest,tanggal:db.meta.tanggal,
+      const c=calc(r),idBlok=blockIdOf(r);
+      const geo=(typeof pointGeo==='function')?pointGeo(r):null;
+      return{...rest,tanggal:r.tanggal||db.meta.tanggal,
+        idTitik:r.id,
         idPelanggan:db.meta.idPelanggan||'',idKebun:db.meta.idKebun||'',
-        idBlok:blockIdOf(r),
+        namaKebun:db.meta.namaKebun||'',idBlok,
         hitam:num(r,'hitam')??0,matang:num(r,'matang')??0,bakal:num(r,'bakal')??0,
-        totalJanjang:num(r,'totalJanjang')??0,...calc(r),
+        totalJanjang:num(r,'totalJanjang')??0,...c,
+        titikInfo:{idTitik:r.id,blok:r.blok||'',idBlok,titik:r.titik||'',
+          tanggal:r.tanggal||db.meta.tanggal,selesai:!!r.selesai,
+          koordinat:r.koordinat||'',geo:geo||null,
+          luasBlokHa:r.luasBlokHa||'',tahunTanam:r.tahunTanam||''},
+        generatif:{pokokDiamati:num(r,'pokokDiamati')??0,
+          hitam:num(r,'hitam')??0,matang:num(r,'matang')??0,bakal:num(r,'bakal')??0,
+          totalJanjang:num(r,'totalJanjang')??0,bbc:c.bbc,
+          janjangPerPokok:c.janjangPerPokok,bakalPerPokok:c.bakalPerPokok,
+          bjr:r.bjr||'',sphObservasi:r.sph||'',
+          perPokok:(r.perPokok||[]).map((q,i)=>({idPokok:q.idPokok||'',
+            pokokKe:i+1,hitam:q.hitam,matang:q.matang,bakal:q.bakal,
+            total:palmTotal(q)}))},
+        defisiensi:{N:r.def_N||'',P:r.def_P||'',K:r.def_K||'',Mg:r.def_Mg||'',
+          B:r.def_B||'',Lainnya:r.def_Lainnya||'',
+          unsurLain:r.unsurLain||'',catatan:r.catatanDefisiensi||''},
         jumlahFoto:r.foto.length,
-        foto:r.foto.map(p=>photoMeta(p,r))}});
+        foto:r.foto.map(p=>({...photoMeta(p,r),idTitik:r.id,
+          idPelanggan:db.meta.idPelanggan||'',idKebun:db.meta.idKebun||'',
+          idBlok,blok:r.blok||'',titik:r.titik||'',
+          relasi:photoRelationText(r,p)}))}});
   const mgmt=(db.manajemen||[]).map(exportMgmt);
+  /* Riwayat + garis waktu satu baris per blok (terdaftar maupun terobservasi),
+     supaya AgroCore bisa menempelkannya ke riwayat blok berdasarkan ID. */
   const perBlok={};
-  obs.forEach(r=>{const k=r.idBlok||r.blok||'(tanpa blok)';
-    (perBlok[k]=perBlok[k]||{idBlok:r.idBlok||'',blok:r.blok||'',
-      idPelanggan:r.idPelanggan,idKebun:r.idKebun,observasi:[]}).observasi.push(r)});
+  const blokEntry=(idBlok,blok)=>{
+    const k=idBlok||blok||'(tanpa blok)';
+    return perBlok[k]||(perBlok[k]={idBlok:idBlok||'',blok:blok||'',
+      idPelanggan:db.meta.idPelanggan||'',idKebun:db.meta.idKebun||'',
+      observasi:[],manajemen:[],tindakLanjut:[],evaluasi:[],garisWaktu:[]})};
+  db.blocks.forEach(b=>{if(norm(b.blok)||norm(b.idBlok))blokEntry(b.idBlok||'',b.blok||'')});
+  obs.forEach(r=>{const e=blokEntry(r.idBlok,r.blok);e.observasi.push(r);
+    e.garisWaktu.push({tanggal:r.tanggal,jenis:'observasi',idTitik:r.idTitik,
+      idBlok:r.idBlok,blok:r.blok,titik:r.titik,selesai:!!r.selesai,
+      pokokDiamati:r.generatif.pokokDiamati,hitam:r.hitam,matang:r.matang,
+      bakal:r.bakal,totalJanjang:r.totalJanjang,bbc:r.bbc,
+      janjangPerPokok:r.janjangPerPokok,defisiensi:r.defisiensi,
+      jumlahFoto:r.jumlahFoto,
+      ringkasan:'Titik '+r.titik+' · '+r.generatif.pokokDiamati+' pokok · BBC '+
+        (r.bbc===null?'—':Number(r.bbc).toFixed(2))+' · '+(r.selesai?'selesai':'draft')})});
+  mgmt.forEach(m=>{const e=blokEntry(m.idBlok,m.blok);e.manajemen.push(m);
+    const tl={evaluasiId:m.id,kategori:m.kategori,cakupan:m.cakupan,
+      lokasi:m.lokasi,blok:m.blok,idBlok:m.idBlok,
+      idPelanggan:m.idPelanggan,idKebun:m.idKebun,temuan:m.temuan,
+      tindakLanjut:m.tindakLanjut,prioritas:m.prioritas,pic:m.pic,
+      targetTanggal:m.targetTanggal,status:m.status,terbuka:m.terbuka,
+      tanggalSelesai:m.tanggalSelesai||'',
+      catatanPenyelesaian:m.catatanPenyelesaian||'',
+      jumlahFotoBuktiPenyelesaian:(m.foto||[])
+        .filter(p=>p.fieldKey==='buktiPenyelesaian').length};
+    e.tindakLanjut.push(tl);
+    e.garisWaktu.push({tanggal:m.tanggal||db.meta.tanggal,jenis:'manajemen',
+      evaluasiId:m.id,idBlok:m.idBlok,blok:m.blok,kategori:m.kategori,
+      status:m.status,prioritas:m.prioritas,pic:m.pic,
+      targetTanggal:m.targetTanggal,temuan:m.temuan,
+      tindakLanjut:m.tindakLanjut,jumlahFoto:m.jumlahFoto,
+      ringkasan:'Manajemen '+m.kategori+' · '+m.status+
+        (m.targetTanggal?' · target '+m.targetTanggal:'')})});
+  (db.evaluasiSementara||[]).forEach(ev=>{
+    const e=blokEntry(ev.idBlok||'',ev.blok||'');
+    if(ev.blok||ev.idBlok){e.evaluasi.push({id:ev.id||'',
+      tanggal:ev.tanggalKegiatan||db.meta.tanggal,cakupan:ev.cakupan||'',
+      cakupanLabel:ev.cakupanLabel||'',kesimpulan:ev.kesimpulan||''});
+      e.garisWaktu.push({tanggal:ev.tanggalKegiatan||db.meta.tanggal,
+        jenis:'evaluasi',idBlok:ev.idBlok||'',blok:ev.blok||'',
+        cakupanLabel:ev.cakupanLabel||'',
+        ringkasan:'Evaluasi sementara '+(ev.cakupanLabel||'')})}});
+  Object.values(perBlok).forEach(e=>e.garisWaktu.sort((a,b)=>
+    String(a.tanggal||'').localeCompare(String(b.tanggal||''))));
+  const masalah=(typeof validasiMenyeluruh==='function')
+    ?validasiMenyeluruh():[];
   return{format:'observasi-agrocore-v1',
+    schema:'observasi-agrocore-terima-update',schemaVersion:2,
+    dieksporPada:new Date().toISOString(),
+    sumber:'Observasi Sistem v'+APP_VERSION,
+    agrocore:{modeTerimaUpdate:'riwayat-observasi-per-blok',
+      idPelanggan:db.meta.idPelanggan||'',idKebun:db.meta.idKebun||'',
+      namaPelanggan:db.meta.namaPelanggan||'',
+      namaKebun:db.meta.namaKebun||'',
+      kebijakanMaster:{populasiMaster:'jangan-ubah',sphMaster:'jangan-ubah',
+        catatan:'Data observasi masuk sebagai riwayat per blok berdasarkan '+
+          'ID pelanggan/kebun/blok. Populasi dan SPH master AgroCore tidak '+
+          'boleh ditimpa oleh file ini; sphObservasi hanya catatan titik.'}},
     versiAplikasi:APP_VERSION,
     versi:'Prototype V2 03.2 Agronomi & Manajemen (foto V1.5.3) · aplikasi v'+APP_VERSION,
     persiapan:{...db.prep},
@@ -1864,6 +1971,9 @@ function exportData(){
     identitas:{...db.meta,idPelanggan:db.meta.idPelanggan||'',idKebun:db.meta.idKebun||''},
     observasi:obs,
     riwayatObservasiPerBlok:Object.values(perBlok),
+    garisWaktuPerBlok:Object.values(perBlok).map(e=>({idBlok:e.idBlok,
+      blok:e.blok,idPelanggan:e.idPelanggan,idKebun:e.idKebun,
+      garisWaktu:e.garisWaktu})),
     manajemen:mgmt,
     tindakLanjut:mgmt.map(m=>({evaluasiId:m.id,kategori:m.kategori,
       cakupan:m.cakupan,lokasi:m.lokasi,blok:m.blok,idBlok:m.idBlok,
@@ -1874,23 +1984,38 @@ function exportData(){
       jumlahFotoBuktiPenyelesaian:(m.foto||[]).filter(p=>p.fieldKey==='buktiPenyelesaian').length})),
     evaluasiSementara:db.evaluasiSementara||[],
     evaluasiAktif:db.evaluasiAktif||null,
+    ujiPerangkat:db.ujiPerangkat||{},
+    validasi:{jumlahMasalah:masalah.length,masalah},
     rekap:rekapData()}}
 function download(name,content,type){
-  db.lastExport=name+' · '+fmtTanggal(todayStr());save();syncCtx();
+  db.lastExport=name+' · '+fmtTanggal(todayStr());
+  suppressChangeStamp=true;try{save()}finally{suppressChangeStamp=false}
+  syncCtx();
   if(typeof logActivity==='function'&&!/^Log_Aktivitas/.test(name))
     logActivity('Export / unduh',name);
   const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type}));
   const a=document.createElement('a');a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1500)}
-$('json').onclick=()=>{download('Observasi_'+db.meta.tanggal+'.json',
-  JSON.stringify(exportData(),null,2),'application/json');
-  toast('JSON diekspor (agronomi + manajemen). Kirim file ini ke AgroCore lewat Terima Update.')};
+$('json').onclick=async()=>{
+  const masalah=(typeof validasiMenyeluruh==='function')?validasiMenyeluruh():[];
+  if(masalah.length&&!await confirmDlg('Validasi menemukan '+masalah.length+' masalah',
+    masalah.slice(0,6).join('\n')+(masalah.length>6?'\n…dan '+(masalah.length-6)+' lainnya (lihat Dashboard → Validasi menyeluruh).':'')+
+    '\n\nDaftar masalah ikut tertulis di file JSON. Tetap ekspor untuk Terima Update AgroCore?',
+    'Tetap ekspor'))return;
+  download('Observasi_'+db.meta.tanggal+'.json',
+    JSON.stringify(exportData(),null,2),'application/json');
+  toast('JSON ber-ID diekspor, siap Terima Update AgroCore (riwayat per blok, populasi/SPH master tidak diubah).')};
 $('csv').onclick=()=>{
   const data=exportData();
   const rows=[
     ...data.observasi.map(r=>{const o={jenisData:'Agronomi',...db.meta,...r};
-      o.relasiFoto=photoRelationSummary(r);delete o.foto;return o}),
+      o.relasiFoto=photoRelationSummary(r);
+      o.defisiensiText=Object.entries(r.defisiensi||{})
+        .filter(([k,v])=>v&&k!=='catatan'&&k!=='unsurLain')
+        .map(([k,v])=>k+': '+v).join('; ');
+      delete o.foto;delete o.generatif;delete o.defisiensi;delete o.titikInfo;
+      delete o.perPokok;return o}),
     ...data.manajemen.map(m=>{const o={jenisData:'Manajemen',...db.meta,...m};
       o.penilaianText=m.penilaianRingkasan;
       o.relasiFoto=photoRelationSummary(m);delete o.foto;return o}),
@@ -1940,7 +2065,8 @@ $('import').onchange=async e=>{
         const rest={...m};delete rest.foto;
         const o={...rest,id:m.id||uid(),foto:[]};ensurePhotoFields(o);return o}),
       evaluasiSementara:Array.isArray(v.evaluasiSementara)?v.evaluasiSementara:[],
-      evaluasiAktif:v.evaluasiAktif||null};
+      evaluasiAktif:v.evaluasiAktif||null,
+      ujiPerangkat:v.ujiPerangkat||db.ujiPerangkat||{}};
     migrate();active=null;closeMgmtEditor();
     $('editor').hidden=true;$('formEmpty').hidden=false;
     meta();prep();renderList();renderManajemen();
@@ -1966,7 +2092,7 @@ $('reset').onclick=async()=>{
   const old=db;photoBusy=true;
   try{
     if(keys.length)await openPhotos();
-    db={meta:{tanggal:todayStr()},prep:{},records:[],manajemen:[]};migrate();
+    db={meta:{tanggal:todayStr()},prep:{},records:[],manajemen:[],ujiPerangkat:old.ujiPerangkat||{}};migrate();
     if(!save()){db=old;throw Error('Reset metadata gagal. Data lama dipertahankan; foto tidak dihapus.')}
     active=null;closeMgmtEditor();renderToken++;photoURLs.forEach(u=>URL.revokeObjectURL(u));
     photoURLs=[];photoPage=0;pendingGPS=null;
@@ -2201,7 +2327,7 @@ async function loadDemoScenario(){
         'Ilustrasi fiktif, bukan foto lapangan · tanpa GPS',80);
     }catch(e){/* IndexedDB tidak tersedia: demo tetap dimuat tanpa foto contoh */}
     const old=db;
-    db=demo;db.log=old.log||[];db.exportQueue=old.exportQueue||[];db.system=old.system||{};
+    db=demo;db.log=old.log||[];db.exportQueue=old.exportQueue||[];db.system=old.system||{};db.ujiPerangkat=old.ujiPerangkat||{};
     migrate();
     if(!save()){
       db=old;migrate();
@@ -2305,7 +2431,9 @@ function geoText(g){return validGeo(g)?
   (Number.isFinite(g.accuracy)?' ±'+Math.round(g.accuracy)+' m':'')
   :'Koordinat belum tersedia'}
 function gps(){return new Promise(ok=>{gpsError='';
-  const fail=msg=>{gpsError=msg;gpsStatus(msg,true);ok(null)};
+  const fail=msg=>{gpsError=msg;gpsStatus(msg,true);
+    if(typeof setDeviceTest==='function')setDeviceTest('gps','gagal',msg);
+    ok(null)};
   if(!window.isSecureContext)
     return fail('Konteks file ini tidak mengizinkan GPS. Buka dengan browser penuh, atau gunakan GPS EXIF dari kamera HP.');
   if(!navigator.geolocation)return fail('API lokasi tidak tersedia di browser ini.');
@@ -2313,7 +2441,10 @@ function gps(){return new Promise(ok=>{gpsError='';
   try{navigator.geolocation.getCurrentPosition(p=>{
       const g={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy,
         source:'GPS perangkat',time:new Date(p.timestamp).toISOString()};
-      gpsStatus('GPS berhasil: '+geoText(g));ok(g)},
+      gpsStatus('GPS berhasil: '+geoText(g));
+      if(typeof setDeviceTest==='function')
+        setDeviceTest('gps','lulus','GPS perangkat: '+geoText(g));
+      ok(g)},
     e=>{const msgs={1:'Izin lokasi ditolak / diblokir oleh browser atau konteks file.',
         2:'Posisi tidak tersedia. Aktifkan lokasi HP dan coba di area terbuka.',
         3:'GPS melebihi batas 60 detik. Coba lagi di area terbuka.'};
@@ -2683,6 +2814,14 @@ async function addPhotos(files,source,binding,hooks){
       (errors.length?' Gagal: '+errors.join('; '):''),errors.length>0);
     refreshPhotoCounts();renderPhotos();refresh();refreshAllPhotoWidgets();
     if(typeof renderMgmtLists==='function')renderMgmtLists();
+    if(success&&typeof setDeviceTest==='function'){
+      if(source==='camera')setDeviceTest('kamera','lulus',
+        success+' foto kamera tersimpan ke titik'+(noGeo?' ('+noGeo+' tanpa koordinat)':' dengan GPS')+'.');
+      const exFoto=(r.foto||[]).slice(-success)
+        .find(p=>p.timeSource==='EXIF'||(p.geo&&p.geo.source==='EXIF foto'));
+      if(exFoto)setDeviceTest('exif','lulus','EXIF terbaca: '+
+        (exFoto.taken?'waktu '+exFoto.taken:'')+
+        (exFoto.geo&&exFoto.geo.source==='EXIF foto'?' · GPS EXIF '+geoText(exFoto.geo):'')+'.')}
     if(hooks.onDone)hooks.onDone()}
 }
 
@@ -2775,14 +2914,23 @@ async function zipPreview(file){
     integrity=integrityOk
       ?'Checksum data SHA-256 cocok + CRC '+fotoN+' foto cocok.'
       :'CHECKSUM TIDAK COCOK — file mungkin rusak/diubah. Jangan pulihkan.'}
-  const fotoN=[...(v.observasi||[]),...(v.manajemen||[])]
-    .reduce((n,r)=>n+((r.foto||[]).length),0);
+  const semuaFoto=[...(v.observasi||[]),...(v.manajemen||[])]
+    .flatMap(r=>r.foto||[]);
+  const fotoN=semuaFoto.length;
+  const fotoGps=semuaFoto.filter(p=>p.geo&&Number.isFinite(p.geo.lat)).length;
+  const fotoNoCap=semuaFoto.filter(p=>!String(p.caption||'').trim()).length;
+  const tindakTerbuka=(v.tindakLanjut||v.manajemen||[])
+    .filter(m=>m.terbuka||m.status!=='Selesai').length;
   return{map:m,data:v,fileSha,integrity,integrityOk,
     ringkasan:'Format: '+(v.formatDokumentasi||'-')+' · versi aplikasi '+(v.versiAplikasi||'-')+
       '\nKebun: '+((v.identitas&&v.identitas.namaKebun)||'-')+
       ' · tanggal '+((v.tanggal||(v.identitas&&v.identitas.tanggal))||'-')+
+      '\nID AgroCore: pelanggan '+((v.identitas&&v.identitas.idPelanggan)||'-')+
+      ' · kebun '+((v.identitas&&v.identitas.idKebun)||'-')+
+      ' · '+(v.blokTerdaftar||[]).length+' blok terdaftar'+
       '\nIsi: '+(v.observasi||[]).length+' titik · '+(v.manajemen||[]).length+
-      ' evaluasi manajemen · '+fotoN+' foto · '+
+      ' evaluasi manajemen · '+tindakTerbuka+' tindak lanjut terbuka · '+
+      fotoN+' foto ('+fotoGps+' ber-GPS, '+fotoNoCap+' tanpa keterangan) · '+
       (v.evaluasiSementara||[]).length+' evaluasi tersimpan · '+m.size+' file dalam ZIP'+
       '\nSHA-256 file: '+(fileSha||'tidak tersedia di browser ini')+
       '\nIntegritas: '+integrity}}
@@ -2823,7 +2971,11 @@ async function backupZip(report){
     const zip=await makeZip(entries);
     download('Observasi_'+db.meta.tanggal+'_'+(report?'Watermark':'Backup')+'_'+Date.now()+'.zip',
       zip,'application/zip');
-    if(!report){db.system.lastZipAt=new Date().toISOString();save();
+    if(report&&typeof setDeviceTest==='function')
+      setDeviceTest('watermark','lulus','ZIP foto watermark dibuat: '+
+        photoEntries.length+' foto ber-watermark ('+(zip.size/1048576).toFixed(2)+' MiB).');
+    if(!report){db.system.lastZipAt=new Date().toISOString();
+      suppressChangeStamp=true;try{save()}finally{suppressChangeStamp=false}
       if(typeof renderSystem==='function')renderSystem();
       if(typeof renderSysAlert==='function')renderSysAlert()}
     $('backupStatus').textContent='ZIP dibuat ('+(zip.size/1048576).toFixed(2)+
@@ -2869,6 +3021,7 @@ async function restoreZip(file){
       selected:v.blokAktif,records:v.observasi,manajemen:v.manajemen||[],
       evaluasiSementara:Array.isArray(v.evaluasiSementara)?v.evaluasiSementara:[],
       evaluasiAktif:v.evaluasiAktif||null,
+      ujiPerangkat:v.ujiPerangkat||old.ujiPerangkat||{},
       log:old.log||[],exportQueue:old.exportQueue||[],system:old.system||{}};
     migrate();db.records.forEach(ensurePhotoFields);
     db.manajemen.forEach(ensurePhotoFields);
@@ -2882,6 +3035,9 @@ async function restoreZip(file){
     if(typeof logActivity==='function')logActivity('Pulihkan ZIP',
       v.observasi.length+' titik · '+pids.size+' foto · checksum '+
       (prev.integrityOk?'cocok':'backup lama'));
+    if(typeof setDeviceTest==='function')
+      setDeviceTest('restoreZip','lulus','Restore ZIP penuh berhasil: '+
+        v.observasi.length+' titik · '+pids.size+' foto · '+prev.integrity);
     $('backupStatus').textContent='Pemulihan ZIP berhasil. '+prev.integrity;
     toast('Pemulihan ZIP berhasil.');
   }catch(e){
@@ -4405,6 +4561,10 @@ function autoBackupCheck(){
   if(chg&&chg>last&&Date.now()-Date.parse(last)>=30*60000)
     createSnapshot('Otomatis berkala (30 menit)')}
 setInterval(()=>{autoBackupCheck();renderSysAlert()},60000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='hidden')return;
+  const last=db.system.lastSnapshotAt,chg=db.system.lastChangeAt;
+  if(chg&&(!last||chg>last))createSnapshot('Otomatis saat aplikasi ditinggalkan')});
 window.addEventListener('beforeunload',()=>{
   const last=db.system.lastSnapshotAt,chg=db.system.lastChangeAt;
   if(chg&&(!last||chg>last))createSnapshot('Otomatis sebelum halaman ditutup')});
@@ -4415,8 +4575,11 @@ function sysAlerts(){
   const adaData=db.records.length||(db.manajemen||[]).length;
   const lastZip=db.system.lastZipAt;
   if(adaData&&!lastZip)out.push('Belum pernah Backup ZIP lengkap. Foto asli hanya ada di perangkat ini — ekspor ZIP sebelum browser dibersihkan.');
-  else if(adaData&&db.system.lastChangeAt>lastZip&&hariSejak(lastZip)>=1)
-    out.push('Ada perubahan data sejak Backup ZIP terakhir ('+fmtWaktu(lastZip)+'). Ekspor ZIP lagi.');
+  else if(adaData&&db.system.lastChangeAt&&
+      Date.parse(db.system.lastChangeAt)-Date.parse(lastZip)>5000)
+    out.push('Ada perubahan data sejak Backup ZIP terakhir ('+fmtWaktu(lastZip)+
+      '). Snapshot lokal terakhir '+fmtWaktu(db.system.lastSnapshotAt)+
+      ' (tanpa file foto) — ekspor ZIP lengkap lagi supaya foto ikut aman.');
   const lewat=mgmtOpen().filter(m=>m.targetTanggal&&m.targetTanggal<todayStr());
   if(lewat.length)out.push(lewat.length+' tindak lanjut manajemen lewat target: '+
     lewat.slice(0,3).map(m=>m.kategori+' (PIC '+(m.pic||'-')+', target '+fmtTanggal(m.targetTanggal)+')').join('; ')+'.');
@@ -4525,8 +4688,14 @@ function renderDashMap(){
 /* ----- validasi menyeluruh ----- */
 function validasiMenyeluruh(){
   const issues=[];
+  const tglValid=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return false;
+    const d=new Date(v+'T00:00:00');
+    return !isNaN(d)&&d.getFullYear()===+v.slice(0,4)&&
+      d.getMonth()+1===+v.slice(5,7)&&d.getDate()===+v.slice(8,10)};
   if(!String(db.meta.namaKebun||'').trim())issues.push('Identitas: nama kebun belum diisi.');
   if(!db.meta.tanggal)issues.push('Identitas: tanggal kegiatan belum diisi.');
+  else if(!tglValid(db.meta.tanggal))
+    issues.push('Identitas: tanggal kegiatan tidak valid ('+db.meta.tanggal+').');
   else if(db.meta.tanggal>todayStr())issues.push('Identitas: tanggal kegiatan di masa depan ('+fmtTanggal(db.meta.tanggal)+').');
   const idSeen=new Map();
   db.blocks.forEach(b=>{
@@ -4534,14 +4703,40 @@ function validasiMenyeluruh(){
     const e=blockError(b);if(e)issues.push('Blok '+b.blok+': '+e);
     if(norm(b.idBlok)){if(idSeen.has(norm(b.idBlok)))
       issues.push('ID blok AgroCore dobel: '+b.idBlok+'.');idSeen.set(norm(b.idBlok),1)}
-    else issues.push('Blok '+b.blok+': ID blok AgroCore belum diisi (import AgroCore perlu pemetaan nama).')});
+    else issues.push('Blok '+b.blok+': ID blok AgroCore belum diisi (import AgroCore perlu pemetaan nama).');
+    const pop=Number(b.populasi),sphB=Number(b.sph),luasB=Number(b.luasBlokHa);
+    if(pop>0&&sphB>0&&luasB>0){
+      const harap=sphB*luasB;
+      if(Math.abs(pop-harap)/harap>0.15)
+        issues.push('Blok '+b.blok+': populasi '+fmt(pop)+' tidak konsisten dengan SPH '+
+          fmt(sphB)+' × luas '+fmt(luasB)+' ha (≈'+fmt(Math.round(harap))+' pokok). Periksa master AgroCore.')}});
+  const totalLuasBlok=db.blocks.reduce((n,b)=>n+(Number(b.luasBlokHa)||0),0);
+  const luasKebun=Number(db.meta.luasKebunHa);
+  if(luasKebun>0&&totalLuasBlok>luasKebun)
+    issues.push('Total luas blok terdaftar '+fmt(totalLuasBlok)+
+      ' ha melebihi luas kebun '+fmt(luasKebun)+' ha.');
   if(!norm(db.meta.idPelanggan))issues.push('ID pelanggan AgroCore belum diisi.');
   if(!norm(db.meta.idKebun))issues.push('ID kebun AgroCore belum diisi.');
+  const titikSeen=new Map();
   db.records.forEach(r=>{
-    validate(r,!!r.selesai).forEach(e=>
-      issues.push('Blok '+(r.blok||'-')+' Titik '+(r.titik||'-')+': '+e));
+    const tag='Blok '+(r.blok||'-')+' Titik '+(r.titik||'-')+': ';
+    if(norm(r.blok)&&String(r.titik??'').trim()!==''){
+      const k=norm(r.blok)+'|'+(Number(r.titik)||String(r.titik).trim());
+      if(titikSeen.has(k))issues.push(tag+'titik dobel dengan titik yang sudah tercatat di blok ini.');
+      titikSeen.set(k,1)}
+    if(r.tanggal&&!tglValid(r.tanggal))issues.push(tag+'tanggal titik tidak valid ('+r.tanggal+').');
+    else if(r.tanggal&&r.tanggal>todayStr())issues.push(tag+'tanggal titik di masa depan ('+fmtTanggal(r.tanggal)+').');
+    validate(r,!!r.selesai).forEach(e=>issues.push(tag+e));
     if(r.selesai&&!(num(r,'pokokDiamati')>0))
-      issues.push('Blok '+(r.blok||'-')+' Titik '+(r.titik||'-')+': selesai tapi pokok diamati kosong.')});
+      issues.push(tag+'selesai tapi pokok diamati kosong.');
+    if(Array.isArray(r.perPokok)){
+      const parsial=r.perPokok.filter(q=>!emptyPalm(q)&&!validPalm(q)).length;
+      if(parsial)issues.push(tag+parsial+' pokok angkanya belum lengkap (hitam/matang/bakal harus terisi semua, 0 bila tidak ada).')}
+    const defAda=def.filter(x=>r['def_'+x]==='Ada');
+    if(defAda.length&&!(r.foto||[]).some(p=>p.section==='04'))
+      issues.push(tag+'defisiensi '+defAda.join(', ')+' bertanda Ada tapi belum ada foto bagian 04.');
+    if(!norm(r.idBlok)&&!db.blocks.some(b=>norm(b.blok)===norm(r.blok)&&norm(b.idBlok)))
+      issues.push(tag+'ID blok AgroCore belum terhubung (export perlu pemetaan nama di AgroCore).')});
   (db.manajemen||[]).forEach(m=>{
     const tag='Manajemen '+m.kategori+' ('+mgmtLokasiText(m)+'): ';
     if(!norm(m.temuan))issues.push(tag+'temuan belum diisi.');
@@ -4553,8 +4748,14 @@ function validasiMenyeluruh(){
     const dR=String(m.dosisRekomendasi??'').trim(),dA=String(m.dosisAktual??'').trim();
     if((dR==='')!==(dA===''))issues.push(tag+'dosis rekomendasi/aktual harus sepasang.');
     if((dR||dA)&&!norm(m.satuanDosis))issues.push(tag+'satuan dosis belum diisi.');
+    if(m.targetTanggal&&!tglValid(m.targetTanggal))
+      issues.push(tag+'target tanggal tidak valid ('+m.targetTanggal+').');
     if(m.status==='Selesai'&&!completionPhotos(m).some(p=>String(p.caption||'').trim()))
-      issues.push(tag+'status Selesai tanpa foto bukti penyelesaian berketerangan.')});
+      issues.push(tag+'status Selesai tanpa foto bukti penyelesaian berketerangan.');
+    if(m.status==='Selesai'&&!m.tanggalSelesai)
+      issues.push(tag+'status Selesai tapi tanggal selesai belum diisi.');
+    if(m.tanggalSelesai&&!tglValid(m.tanggalSelesai))
+      issues.push(tag+'tanggal selesai tidak valid ('+m.tanggalSelesai+').')});
   const noCap=allPhotos().filter(p=>!String(p.caption||'').trim());
   if(noCap.length)issues.push(noCap.length+' foto tanpa keterangan.');
   return[...new Set(issues)]}
@@ -4640,26 +4841,41 @@ function renderDashboard(){
         escSys(fmtTanggal(p.tgl))+'</text>').join('')+'</svg>'+
       (pts.length===1?'<p class="muted">Baru satu periode. Tren terbentuk setelah ada data tanggal kegiatan lain (impor riwayat / kegiatan berikutnya).</p>':'');
   }else trend.innerHTML='<p class="muted">Tren BBC muncul setelah ada pokok diamati.</p>';
-  /* riwayat per blok */
-  const names=[...new Set([...db.blocks.map(b=>b.blok),...db.records.map(r=>r.blok)]
+  /* riwayat per blok: satu garis waktu observasi + manajemen + evaluasi */
+  const names=[...new Set([...db.blocks.map(b=>b.blok),...db.records.map(r=>r.blok),
+    ...(db.manajemen||[]).map(m=>m.blok)]
     .map(x=>String(x||'').trim()).filter(Boolean))];
   $('dashRiwayat').innerHTML=names.length?names.map(name=>{
-    const recs=db.records.filter(r=>norm(r.blok)===norm(name))
-      .slice().sort((x,y)=>String(x.tanggal||'').localeCompare(String(y.tanggal||'')));
+    const blk=db.blocks.find(b=>norm(b.blok)===norm(name));
+    const recs=db.records.filter(r=>norm(r.blok)===norm(name));
     const mg=(db.manajemen||[]).filter(m=>norm(m.blok)===norm(name));
-    const evs=(db.evaluasiSementara||[]).filter(ev=>norm(ev.blok)===norm(name)||
-      String(ev.cakupanLabel||'').includes(name));
-    return '<div class="blokcard"><div class="head"><b>Blok '+escSys(name)+'</b>'+
+    const evs=(db.evaluasiSementara||[]).filter(ev=>norm(ev.blok)===norm(name));
+    const garis=[
+      ...recs.map(r=>({tgl:r.tanggal||db.meta.tanggal,jenis:'Observasi',
+        teks:'Titik '+escSys(r.titik||'-')+' · '+(num(r,'pokokDiamati')||0)+
+          ' pokok · hitam/matang/bakal '+(num(r,'hitam')||0)+'/'+(num(r,'matang')||0)+
+          '/'+(num(r,'bakal')||0)+' · BBC '+fmt(calc(r).bbc)+
+          ' · janjang/pokok '+fmt(calc(r).janjangPerPokok)+
+          ' · '+(r.foto||[]).length+' foto',
+        status:r.selesai?'Selesai':'Draft'})),
+      ...mg.map(m=>({tgl:m.tanggal||db.meta.tanggal,jenis:'Manajemen '+escSys(m.kategori),
+        teks:escSys(m.temuan||m.tindakLanjut||'')+
+          (m.pic?' · PIC '+escSys(m.pic):'')+
+          (m.targetTanggal?' · target '+escSys(fmtTanggal(m.targetTanggal)):''),
+        status:m.status})),
+      ...evs.map(ev=>({tgl:ev.tanggalKegiatan||db.meta.tanggal,
+        jenis:'Evaluasi sementara',teks:escSys(ev.cakupanLabel||''),
+        status:'Tersimpan'}))]
+      .sort((a,b)=>String(a.tgl||'').localeCompare(String(b.tgl||'')));
+    return '<div class="blokcard"><div class="head"><b>Blok '+escSys(name)+
+      (blk&&blk.idBlok?' ('+escSys(blk.idBlok)+')':'')+'</b>'+
       '<span class="pill '+(recs.some(r=>r.selesai)?'':'grey')+'">'+
       recs.filter(r=>r.selesai).length+'/'+recs.length+' titik selesai</span></div>'+
-      (recs.length?recs.map(r=>'<div class="kv"><span>'+escSys(fmtTanggal(r.tanggal||db.meta.tanggal))+
-        ' · Titik '+escSys(r.titik||'-')+' · '+(num(r,'pokokDiamati')||0)+' pokok · BBC '+
-        fmt(calc(r).bbc)+' · janjang/pokok '+fmt(calc(r).janjangPerPokok)+'</span><b>'+
-        (r.selesai?'Selesai':'Draft')+'</b></div>').join('')
-        :'<p class="muted">Belum ada riwayat observasi.</p>')+
-      (mg.length?'<p class="muted" style="margin-top:8px">Manajemen terkait: '+
-        mg.map(m=>escSys(m.kategori)+' ('+escSys(m.status)+')').join('; ')+'</p>':'')+
-      (evs.length?'<p class="muted">Evaluasi tersimpan: '+evs.length+'</p>':'')+'</div>'}).join('')
+      (garis.length?garis.map(g=>'<div class="kv"><span>'+
+        escSys(fmtTanggal(g.tgl))+' · <b style="color:var(--green)">'+g.jenis+
+        '</b> · '+g.teks+'</span><b>'+escSys(g.status)+'</b></div>').join('')
+        :'<p class="muted">Belum ada riwayat observasi/manajemen untuk blok ini.</p>')+
+      '</div>'}).join('')
     :'<p class="muted">Belum ada blok.</p>';
   const issues=validasiMenyeluruh();
   $('dashValidasi').innerHTML=issues.length?
@@ -5082,6 +5298,9 @@ function applyIdentitas(){
   $('identitasPreview').hidden=true;
   migrate();save();meta();prep();renderList();
   if(typeof renderManajemen==='function')renderManajemen();
+  setDeviceTest('importIdentitas','lulus','Identitas diterima: '+
+    data.pelanggan.nama+' ('+data.pelanggan.id+') · '+data.kebun.nama+
+    ' ('+data.kebun.id+') · '+data.blok.length+' blok ber-ID, tanpa dobel.');
   logActivity('Import identitas AgroCore',data.pelanggan.nama+' · '+data.kebun.nama+
     ' · '+baru+' blok baru, '+berubah+' berubah, '+tetap+' tetap');
   identitasStatus('Identitas diterima: '+data.pelanggan.nama+' ('+data.pelanggan.id+') · '+
@@ -5098,12 +5317,16 @@ async function importIdentitas(file){
       '). Pastikan file adalah Identitas_AgroCore_[kebun].json dari AgroCore. Data tidak diubah.')}
     const data=parseIdentitas(v);
     pendingIdentitas={data,fileName:file.name};
+    setDeviceTest('importIdentitas','perhatian','File identitas terbaca: '+
+      data.pelanggan.nama+' · '+data.kebun.nama+' · '+data.blok.length+
+      ' blok. Tekan Terima Identitas untuk menyelesaikan uji.');
     identitasStatus('');
     renderIdentitasPreview(data,file.name);
     $('identitasPreview').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
     pendingIdentitas=null;$('identitasPreview').hidden=true;
     identitasStatus(e.message,true);
+    setDeviceTest('importIdentitas','gagal',e.message);
     logActivity('Import identitas ditolak',file.name);
     toast('Import identitas ditolak. Lihat keterangan di Identitas kegiatan.')}}
 $('identitasImport').onchange=e=>{const f=e.target.files[0];e.target.value='';
@@ -5113,8 +5336,130 @@ $('identitasBatal').onclick=()=>{pendingIdentitas=null;
   $('identitasPreview').hidden=true;
   identitasStatus('Import identitas dibatalkan. Data tidak diubah.')};
 
+
+/* ----- checklist uji perangkat (prioritas 1) ----- */
+const DEVICE_TESTS=[
+  ['kamera','Kamera','Foto kamera tersimpan ke titik (atau Tes Kamera di bawah).'],
+  ['gps','GPS perangkat','Koordinat + akurasi dari izin lokasi HP.'],
+  ['exif','EXIF foto','Waktu dan/atau GPS asli terbaca dari foto kamera HP.'],
+  ['watermark','Watermark','Salinan foto ber-watermark kebun/blok/titik/GPS/waktu terbentuk.'],
+  ['restoreZip','Restore ZIP','Preview + checksum ZIP backup terverifikasi, atau restore penuh berhasil.'],
+  ['importIdentitas','Import identitas AgroCore','Identitas pelanggan/kebun/blok ber-ID diterima tanpa dobel.']];
+const DEVICE_STATUS={belum:['Belum diuji','grey'],lulus:['Lulus',''],
+  perhatian:['Perlu perhatian','amber'],gagal:['Gagal','red']};
+function setDeviceTest(key,status,detail){
+  if(!db.ujiPerangkat||typeof db.ujiPerangkat!=='object')db.ujiPerangkat={};
+  db.ujiPerangkat[key]={status,detail:String(detail||''),
+    at:new Date().toISOString()};
+  suppressChangeStamp=true;try{save()}finally{suppressChangeStamp=false}
+  renderDeviceChecklist()}
+function renderDeviceChecklist(){
+  const el=$('deviceChecklist');if(!el)return;
+  if(!db.ujiPerangkat||typeof db.ujiPerangkat!=='object')db.ujiPerangkat={};
+  let lulus=0;
+  el.replaceChildren();
+  DEVICE_TESTS.forEach(([key,label,hint])=>{
+    const t=db.ujiPerangkat[key]||{status:'belum',detail:'',at:''};
+    if(t.status==='lulus')lulus++;
+    const row=document.createElement('div');row.className='checkrow';
+    const tx=document.createElement('div');tx.className='tx';
+    const st=DEVICE_STATUS[t.status]||DEVICE_STATUS.belum;
+    tx.innerHTML='<b>'+escSys(label)+' <span class="pill '+st[1]+'">'+st[0]+'</span></b>'+
+      '<span>'+escSys(t.detail||hint)+
+      (t.at?' · '+escSys(fmtWaktu(t.at)):'')+'</span>';
+    const sel=document.createElement('select');
+    sel.setAttribute('aria-label','Status uji '+label);
+    [['belum','Belum diuji'],['lulus','Lulus'],['perhatian','Perlu perhatian'],
+     ['gagal','Gagal']].forEach(([v,l])=>sel.append(new Option(l,v)));
+    sel.value=t.status;
+    sel.onchange=()=>{setDeviceTest(key,sel.value,
+      sel.value==='lulus'?'Ditandai lulus manual di perangkat ini.':
+      sel.value==='belum'?'':(db.ujiPerangkat[key]||{}).detail||'');
+      logActivity('Checklist uji perangkat',label+': '+sel.value)};
+    row.append(tx,sel);el.append(row)});
+  if($('deviceTestSummary'))
+    $('deviceTestSummary').textContent=lulus+'/'+DEVICE_TESTS.length+' lulus'+
+      (lulus===DEVICE_TESTS.length?' — perangkat siap lapangan':'')}
+async function devicePhotoTest(file,source){
+  const status=$('deviceTestStatus');
+  try{
+    if(!file)return;
+    status.textContent='Memproses foto uji ('+file.name+')…';
+    const ex=await exif(file);
+    let g=ex.geo||null;
+    if(source==='camera'&&!g){status.textContent='Foto kamera diterima. Mencari GPS…';
+      g=await gps()}
+    const c=await imageCanvas(file,2400);
+    const dims=c.width+'×'+c.height+' px';
+    if(source==='camera')
+      setDeviceTest('kamera','lulus','Foto kamera terbaca '+dims+
+        (g?' · GPS '+geoText(g):' · tanpa GPS (izin lokasi/area terbuka periksa lagi)')+'.');
+    if(ex.taken||ex.geo)
+      setDeviceTest('exif','lulus','EXIF terbaca dari '+file.name+': '+
+        [ex.taken?'waktu '+ex.taken:'',ex.geo?'GPS '+geoText(ex.geo):'']
+          .filter(Boolean).join(' · ')+'.');
+    else
+      setDeviceTest('exif','perhatian','Foto '+file.name+' terbaca ('+dims+
+        ') tapi EXIF waktu/GPS kosong. Coba foto asli kamera HP (bukan hasil kiriman aplikasi chat).');
+    const dummy={blok:'UJI',idBlok:db.meta.idKebun||'',titik:'TES'};
+    const p={section:'10',fieldKey:'dokumentasiUmum',
+      fieldLabel:'Uji perangkat',palmId:'',category:'Uji perangkat',
+      caption:'Foto uji perangkat — watermark',geo:g,
+      taken:ex.taken||new Date().toISOString()};
+    const wm=await watermarked(file,dummy,p);
+    const img=$('deviceTestPreview');
+    if(img._url)URL.revokeObjectURL(img._url);
+    img._url=URL.createObjectURL(wm);img.src=img._url;img.hidden=false;
+    setDeviceTest('watermark','lulus','Watermark terbentuk dari foto uji ('+
+      (wm.size/1024).toFixed(0)+' KiB) — lihat pratinjau di bawah checklist.');
+    status.textContent='Tes foto selesai: '+dims+
+      (g?' · GPS '+geoText(g):' · tanpa GPS')+
+      (ex.taken?' · EXIF waktu '+ex.taken:' · EXIF waktu kosong')+
+      '. Foto uji tidak disimpan ke titik mana pun.';
+    logActivity('Tes foto perangkat',source+' · '+dims+(g?' · ber-GPS':' · tanpa GPS'));
+  }catch(e){
+    if(source==='camera')setDeviceTest('kamera','gagal','Foto kamera gagal diproses: '+e.message);
+    setDeviceTest('watermark','gagal','Watermark foto uji gagal: '+e.message);
+    status.textContent='Tes foto gagal: '+e.message}}
+$('deviceGpsTest').onclick=async e=>{
+  e.currentTarget.disabled=true;
+  $('deviceTestStatus').textContent='Mencari GPS presisi…';
+  try{const g=await gps();
+    $('deviceTestStatus').textContent=g
+      ?'GPS lulus: '+geoText(g)
+      :'GPS belum berhasil. '+(gpsError||'Periksa izin lokasi dan coba di area terbuka.')}
+  finally{e.currentTarget.disabled=false}};
+$('deviceCameraTest').onchange=e=>{const f=e.target.files[0];e.target.value='';
+  devicePhotoTest(f,'camera')};
+$('deviceGalleryTest').onchange=e=>{const f=e.target.files[0];e.target.value='';
+  devicePhotoTest(f,'gallery')};
+$('deviceZipTest').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('deviceTestStatus').textContent='Memverifikasi ZIP '+f.name+'…';
+  try{const prev=await zipPreview(f);
+    setDeviceTest('restoreZip',prev.integrityOk===false?'gagal':'lulus',
+      'Preview restore '+f.name+': '+prev.integrity);
+    $('deviceTestStatus').textContent='Hasil preview restore (data aktif tidak diubah):\n'+prev.ringkasan;
+    logActivity('Tes restore ZIP (preview)',f.name)}
+  catch(err){setDeviceTest('restoreZip','gagal','Preview '+f.name+' gagal: '+err.message);
+    $('deviceTestStatus').textContent='Tes restore ZIP gagal: '+err.message}};
+$('deviceIdentitasCheck').onclick=()=>{
+  const blokId=db.blocks.filter(b=>norm(b.idBlok)).length;
+  if(norm(db.meta.idPelanggan)&&norm(db.meta.idKebun)&&blokId)
+    setDeviceTest('importIdentitas','lulus','ID terhubung: pelanggan '+
+      db.meta.idPelanggan+' · kebun '+db.meta.idKebun+' · '+blokId+
+      ' blok ber-ID AgroCore.');
+  else
+    setDeviceTest('importIdentitas','perhatian',
+      'ID belum lengkap (pelanggan '+(db.meta.idPelanggan||'kosong')+
+      ', kebun '+(db.meta.idKebun||'kosong')+', '+blokId+
+      ' blok ber-ID). Import identitas di menu Persiapan.');
+  $('deviceTestStatus').textContent='Cek identitas selesai. Import file identitas AgroCore dilakukan di Persiapan → Identitas kegiatan → Import dari AgroCore.';
+  if(!(norm(db.meta.idPelanggan)&&norm(db.meta.idKebun)&&blokId))showScreen('persiapan')};
+
 /* ----- render sistem (export screen) ----- */
 function renderSystem(){
+  renderDeviceChecklist();
   if($('sysVersion'))$('sysVersion').textContent='v'+APP_VERSION+' · '+APP_BUILD;
   if($('sysVersion2'))$('sysVersion2').textContent='v'+APP_VERSION+' · '+APP_BUILD+' · satu HTML offline';
   if($('sysLastSnapshot'))$('sysLastSnapshot').textContent=fmtWaktu(db.system.lastSnapshotAt);
@@ -5169,10 +5514,13 @@ $('masterImport').onchange=e=>{const f=e.target.files[0];e.target.value='';
 $('zipVerify').onchange=async e=>{const f=e.target.files[0];e.target.value='';
   if(!f)return;
   try{const prev=await zipPreview(f);
+    setDeviceTest('restoreZip',prev.integrityOk===false?'gagal':'lulus',
+      'Preview restore '+f.name+': '+prev.integrity);
     logActivity('Verifikasi ZIP',f.name+' · '+(prev.integrityOk===false?'checksum GAGAL':'terverifikasi'));
     await infoDlg('Hasil verifikasi ZIP',prev.ringkasan+
       '\n\nFile hanya diverifikasi, data aktif tidak diubah. Untuk memulihkan gunakan Pulihkan ZIP lengkap.')}
-  catch(err){await infoDlg('Verifikasi ZIP gagal',err.message)}};
+  catch(err){setDeviceTest('restoreZip','gagal','Verifikasi '+f.name+' gagal: '+err.message);
+    await infoDlg('Verifikasi ZIP gagal',err.message)}};
 $('updateCheck').onchange=async e=>{const f=e.target.files[0];e.target.value='';
   if(!f)return;
   try{
