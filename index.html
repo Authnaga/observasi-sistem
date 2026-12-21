@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.5.0">
+<meta name="app-version" content="1.6.0">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -389,6 +389,70 @@ label.f>span.pwrow{display:flex;gap:8px}
 .logmeta{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:3px;word-break:break-word}
 .logrow .tx{flex:1;min-width:0}
 .logrow .tx b{color:var(--green)}
+
+/* v1.6.0 tampilan landscape laptop: sidebar hijau berikon seperti Rencana Kerja
+   Agronomis di layar >=1024px; di bawah itu tampilan HP portrait tidak berubah.
+   UI/CSS saja — logic, data, storage, login/log, dan format laporan tidak disentuh. */
+.deskonly{display:none!important}
+@media(min-width:1024px){
+  body{padding-left:252px;background:linear-gradient(160deg,#e9dfc4,#f6f0e0 45%,#e6ecd9)}
+  .shell{max-width:1280px;margin:0 auto;box-shadow:none}
+  .bottomnav{left:0;right:auto;top:0;bottom:0;transform:none;width:252px;height:100dvh;
+    display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:22px 16px 18px;
+    background:linear-gradient(180deg,#14432c,#1d5c3d 55%,#22703f);border-top:0;
+    border-right:1px solid rgba(10,35,20,.35);backdrop-filter:none;overflow-y:auto;z-index:40}
+  .deskonly{display:flex!important}
+  .sidebrand{align-items:center;gap:12px;padding:4px 8px 18px;margin-bottom:10px;
+    border-bottom:1px solid rgba(246,240,224,.22);color:#f6f0e0}
+  .sidebrand .slogo{flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:rgba(246,240,224,.16);border:1px solid rgba(246,240,224,.28)}
+  .sidebrand .slogo svg{width:25px;height:25px}
+  .sidebrand b{display:block;font-size:16.5px;line-height:1.2}
+  .sidebrand small{display:block;color:#cfdcc4;font-size:12px;font-weight:600;margin-top:2px}
+  .sidebrand .sver{display:inline-block;margin-top:6px;background:var(--amber);color:#3d2a05;
+    font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px}
+  .bottomnav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;
+    font-size:14.5px;color:#e7f0dc;border-radius:13px;min-height:50px;text-align:left;width:100%}
+  .bottomnav button svg{width:21px;height:21px;flex:0 0 auto}
+  .bottomnav button:hover{background:rgba(246,240,224,.14);color:#fff}
+  .bottomnav button.on{background:#fff;color:var(--green);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+  body.field-mode .bottomnav button{min-height:56px;font-size:14.5px}
+  body.field-mode .bottomnav button svg{width:23px;height:23px}
+  .hero{border-radius:0 0 30px 30px;padding:30px 34px 34px}
+  .hero.compact{padding:20px 34px 22px}
+  main{padding:26px 30px 64px}
+  body.field-mode main{padding-bottom:64px}
+  .card{padding:22px}
+  .quick{grid-template-columns:repeat(3,1fr)}
+  .fieldquick{grid-template-columns:repeat(4,1fr)}
+  .photogrid,.galgrid{grid-template-columns:repeat(3,1fr)}
+  .grid4 .stat{position:relative;padding:18px 18px 18px 76px;min-height:92px;
+    display:flex;flex-direction:column;justify-content:center}
+  .grid4 .stat::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;border-radius:13px;background-repeat:no-repeat;background-position:center;background-size:24px}
+  .grid4 .stat:nth-child(1)::before{background-color:#dcf0d8;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d5c3d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z'/><path d='M12 21V9'/></svg>")}
+  .grid4 .stat:nth-child(2)::before{background-color:#fdf0d3;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a5a12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8h3l2-3h6l2 3h3v11H4Z'/><path d='M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z'/></svg>")}
+  .grid4 .stat:nth-child(3)::before{background-color:#dbeafe;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h7v7H4Z'/><path d='M13 4h7v7h-7Z'/><path d='M4 13h7v7H4Z'/><path d='M13 13h7v7h-7Z'/></svg>")}
+  .grid4 .stat:nth-child(4)::before{background-color:#fbe3dc;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3402e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z'/><path d='M12 12.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2Z'/></svg>")}
+  #screen-manajemen .grid4 .stat:nth-child(1)::before{background-color:#dcf0d8;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d5c3d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10'/><path d='M10 20V4'/><path d='M16 20v-8'/><path d='M2 20h20'/></svg>")}
+  #screen-manajemen .grid4 .stat:nth-child(2)::before{background-color:#fdf0d3;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a5a12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7'/><path d='M10 20a2 2 0 0 0 4 0'/></svg>")}
+  #screen-manajemen .grid4 .stat:nth-child(3)::before{background-color:#fbe3dc;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3402e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2.5 20h19Z'/><path d='M12 10v4'/><path d='M12 17.5v.5'/></svg>")}
+  #screen-manajemen .grid4 .stat:nth-child(4)::before{background-color:#dcf0d8;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d5c3d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z'/><path d='m8.5 12.5 2.5 2.5 4.5-5.5'/></svg>")}
+  .stickybar{bottom:18px}
+  body.field-mode .stickybar{bottom:18px}
+  .toast{left:calc(50% + 126px);bottom:28px}
+  .dialog.viewer{max-width:760px}
+  .loginshell{max-width:920px;display:grid;grid-template-columns:1.05fr .95fr;align-items:stretch;margin-top:7vh}
+  .loginhero{margin-bottom:0;border-radius:26px 0 0 26px;padding:40px 36px;
+    display:flex;flex-direction:column;justify-content:center}
+  .loginhero .badge,.loginhero .ctx{align-self:flex-start}
+  .logincard{border-radius:0 26px 26px 0;padding:36px 34px;
+    display:flex;flex-direction:column;justify-content:center}
+}
+@media print{
+  .bottomnav{display:none!important}
+  body{padding-left:0}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14432c"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -1027,12 +1091,16 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.0</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
     <button data-nav="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg>Observasi</button>
     <button data-nav="manajemen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Manajemen</button>
+    <button data-nav="dashboard" class="deskonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M2 20h20"/></svg>Dashboard</button>
+    <button data-nav="evaluasi" class="deskonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6Z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></svg>Evaluasi Sementara</button>
     <button data-nav="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0 4 4m-4-4L8 8"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Ekspor</button>
+    <button data-nav="akun" class="deskonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg>Info Login</button>
   </nav>
 </div>
 
@@ -1043,7 +1111,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Observasi Sawit</h1>
       <p>Masuk dulu untuk membuka observasi tanaman dan evaluasi manajemen kebun di perangkat ini.</p>
-      <div class="ctx"><span>Versi <b id="loginVersion">v1.5.0</b></span></div>
+      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.0</b></span></div>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1101,8 +1169,8 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.5.0';
-const APP_BUILD='2026-12-20';
+const APP_VERSION='1.6.0';
+const APP_BUILD='2026-12-21';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
 /* Kategori & subaspek Evaluasi Manajemen Kebun (Prototype V2 03.2). */
