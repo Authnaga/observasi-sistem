@@ -1116,16 +1116,14 @@ label.f>span.pwrow{display:flex;gap:8px}
     <div class="loginhero">
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
-      <h1>Observasi Sawit</h1>
-      <p>Masuk dulu untuk membuka observasi tanaman dan evaluasi manajemen kebun di perangkat ini.</p>
-      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.5</b></span></div>
+      <h1>Masuk Observasi Sistem</h1>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.6</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
       <label class="f"><span>Username</span><input type="text" id="loginUser" name="username" autocomplete="username" autocapitalize="none" placeholder="Username"></label>
       <label class="f"><span>Password</span><span class="pwrow"><input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Password"><button type="button" id="loginTogglePw">Lihat</button></span></label>
       <button type="submit" class="btn" id="loginSubmit">Masuk</button>
-      <p class="muted" style="margin-top:14px;text-align:center">Login lokal di perangkat ini saja — bukan akun server/online. Akun, sesi, dan log aktivitas tersimpan di perangkat dan tetap berfungsi offline.</p>
     </form>
   </div>
 </div>
@@ -1176,7 +1174,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.5';
+const APP_VERSION='1.6.6';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
