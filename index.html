@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.4">
+<meta name="app-version" content="1.6.5">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -892,7 +892,7 @@ label.f>span.pwrow{display:flex;gap:8px}
         <p class="hint">Impor master pelanggan/kebun/blok JSON dari AgroCore agar ID sama persis (digabung, data observasi tidak dihapus). Export JSON observasi sudah membawa ID pelanggan/kebun/blok + riwayat per blok untuk Terima Update AgroCore.</p>
         <div class="stack">
           <label class="filelabel">Impor Master Pelanggan/Kebun/Blok (JSON)<input type="file" id="masterImport" accept=".json,application/json"></label>
-          <button class="exportrow" id="excelDb"><span class="ic">XLS</span><span><b>Ekspor Excel Database</b><span>Ringkasan, blok, titik, per pokok, manajemen, tindak lanjut, foto, evaluasi, log</span></span><span class="chev">›</span></button>
+          <button class="exportrow" id="excelDb"><span class="ic">XLS</span><span><b>Ekspor Excel Database</b><span id="excelDbDesc">Ringkasan, blok, titik, per pokok, manajemen, tindak lanjut, foto, evaluasi, log</span></span><span class="chev">›</span></button>
           <label class="filelabel">Verifikasi ZIP Backup (checksum + preview, tanpa pulihkan)<input type="file" id="zipVerify" accept=".zip,application/zip"></label>
         </div>
         <p class="muted" id="masterStatus" style="margin-top:12px"></p>
@@ -912,12 +912,12 @@ label.f>span.pwrow{display:flex;gap:8px}
         <label class="filelabel">Pilih File HTML Terbaru untuk Cek Versi<input type="file" id="updateCheck" accept=".html,text/html"></label>
         <p class="muted" id="updateStatus" style="margin-top:12px"></p>
       </div>
-      <div class="card">
-        <h3>Info Login &amp; Log Aktivitas</h3>
+      <div class="card" id="sysLoginCard">
+        <h3 id="sysLoginCardTitle">Info Login &amp; Log Aktivitas</h3>
         <p class="hint">Login lokal di perangkat ini — bukan akun server/online. Akun, sesi, dan log aktivitas tersimpan terpisah dari data observasi, jadi reset data tidak menghapusnya.</p>
         <div class="kv"><span>Pengguna masuk</span><b id="sysLoginInfo">—</b></div>
-        <div class="kv"><span>Log aktivitas</span><b id="sysLogInfo">—</b></div>
-        <button class="btn soft" data-go="akun" style="margin-top:14px">Buka Info Login, Kelola Pengguna &amp; Log</button>
+        <div class="kv" id="sysLogRow"><span>Log aktivitas</span><b id="sysLogInfo">—</b></div>
+        <button class="btn soft" id="sysAkunBtn" data-go="akun" style="margin-top:14px">Buka Info Login, Kelola Pengguna &amp; Log</button>
       </div>
 
       <div class="card">
@@ -1077,7 +1077,7 @@ label.f>span.pwrow{display:flex;gap:8px}
         <div id="userList"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="logCard" hidden>
         <h3>Log Aktivitas</h3>
         <p class="hint">Siapa melakukan apa dan kapan — login, logout, login gagal (tanpa mencatat password), tambah/edit/hapus data utama, impor, ekspor, backup, dan reset. Tercatat lokal di perangkat ini, maks. 500 catatan terbaru.</p>
         <label class="f"><span>Cari log</span><input type="text" id="logSearch" placeholder="Cari aksi, detail, blok, pengguna…"></label>
@@ -1098,7 +1098,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.4</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.5</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1118,7 +1118,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Observasi Sawit</h1>
       <p>Masuk dulu untuk membuka observasi tanaman dan evaluasi manajemen kebun di perangkat ini.</p>
-      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.4</b></span></div>
+      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.5</b></span></div>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1176,7 +1176,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.4';
+const APP_VERSION='1.6.5';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -1476,6 +1476,39 @@ function guardAdmin(aksi){
   if(isAdmin())return true;
   toastAkses('Hanya admin yang bisa '+(aksi||'melakukan ini')+'.');
   return false}
+/* v1.6.5: Log Aktivitas HANYA untuk admin utama (username 'admin').
+   Anggota edit maupun Lihat saja — termasuk jabatan 'Admin' pada username
+   lain — tidak melihat menu/tombol/kartu/ringkasan log dan tidak bisa
+   membuka halamannya lewat nav, tombol, hash/route, atau klik programatik.
+   Pencatatan (addLog) tetap jalan di belakang untuk semua pengguna. */
+function canSeeLog(){return isAdmin()}
+function guardLog(){
+  if(isAdmin())return true;
+  toastAkses('Log Aktivitas hanya bisa dilihat admin utama.');
+  return false}
+function setTextIfChanged(el,txt){if(el&&el.textContent!==txt)el.textContent=txt}
+function applyLogVisibility(){
+  const admin=isAdmin();
+  const card=document.getElementById('logCard');
+  if(card)card.hidden=!admin;
+  if(!admin){
+    const list=document.getElementById('akunLogList');
+    if(list&&list.childNodes.length)list.replaceChildren();
+    setTextIfChanged(document.getElementById('logCount'),'');
+    setTextIfChanged(document.getElementById('sysLogInfo'),'—');
+    ['logUserFilter','logJenisFilter'].forEach(id=>{
+      const sel=document.getElementById(id);
+      if(sel&&sel.options.length>1){
+        const first=sel.options[0];sel.replaceChildren(first);sel.value='semua'}})}
+  const row=document.getElementById('sysLogRow');
+  if(row)row.hidden=!admin;
+  setTextIfChanged(document.getElementById('sysLoginCardTitle'),
+    admin?'Info Login & Log Aktivitas':'Info Login');
+  setTextIfChanged(document.getElementById('sysAkunBtn'),
+    admin?'Buka Info Login, Kelola Pengguna & Log':'Buka Info Login');
+  setTextIfChanged(document.getElementById('excelDbDesc'),
+    'Ringkasan, blok, titik, per pokok, manajemen, tindak lanjut, foto, evaluasi'+
+    (admin?', log':''))}
 /* UI global hak akses: sembunyikan tombol hapus/reset untuk non-admin dan
    tombol mutasi + nonaktifkan input untuk Lihat saja. Ini lapisan tampilan;
    penegakan sebenarnya di save() pusat dan guard fungsi hapus/impor/reset/
@@ -1539,6 +1572,7 @@ function applyAksesUI(){
     }else if(banner)banner.hidden=true;
     const kelola=document.getElementById('kelolaCard');
     if(kelola)kelola.hidden=!isAdmin();
+    applyLogVisibility();
     /* input: lihat saja hanya cari/filter/pilih tampilan + login + verifikasi */
     document.querySelectorAll('input,select,textarea').forEach(el=>{
       const boleh=akses!=='lihat'||aksesInputBoleh(el);
@@ -1557,7 +1591,9 @@ function applyAksesUI(){
         lab.style.display='';delete lab.dataset.aksesHidden}});
     /* tombol: hapus/reset hanya admin; mutasi disembunyikan untuk lihat */
     document.querySelectorAll('button').forEach(b=>{
-      const sembunyi=(!isAdmin()&&tombolHapusAdmin(b))||
+      const sembunyi=(!isAdmin()&&(tombolHapusAdmin(b)||
+          ['logExportBtn','logClearBtn','logResetFilter'].includes(b.id)||
+          /ekspor log|hapus log/.test(teksTombol(b))))||
         (akses==='lihat'&&tombolMutasiLihat(b));
       if(sembunyi){
         if(b.style.display!=='none'){
@@ -5628,7 +5664,7 @@ function exportExcelDb(noDownload){
     ...(data.evaluasiSementara||[]).map(ev=>[ev.tanggalKegiatan,ev.cakupanLabel,ev.kesimpulan,
       (ev.tindakLanjut||[]).map(t=>'['+t.prioritas+'] '+t.teks+' (PIC '+(t.pic||'-')+
         ', target '+(t.target||'-')+')').join(' | '),(ev.belumLengkap||[]).join(' | ')])]]);
-  sheets.push(['Log Aktivitas',[['Waktu','Jenis','Aksi','Detail','Pengguna','Username','Jabatan'],
+  if(isAdmin())sheets.push(['Log Aktivitas',[['Waktu','Jenis','Aksi','Detail','Pengguna','Username','Jabatan'],
     ...[...logStore].reverse().map(l=>[l.at,l.jenis,l.aksi,l.detail,l.nama,l.username,l.jabatan])]]);
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'+
     '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '+
@@ -6819,9 +6855,12 @@ function renderLoginSummary(){
   const u=currentUser();
   if($('sysLoginInfo'))$('sysLoginInfo').textContent=u?
     u.nama+' (@'+u.username+' · '+labelAkses(u)+' · Data bersama tim)':'Belum masuk';
-  if($('sysLogInfo'))$('sysLogInfo').textContent=logStore.length+' catatan'+
-    (logStore.length?' · terakhir: '+logStore[0].aksi+' ('+fmtWaktu(logStore[0].at)+')':'')}
+  if($('sysLogInfo'))$('sysLogInfo').textContent=isAdmin()?
+    logStore.length+' catatan'+
+    (logStore.length?' · terakhir: '+logStore[0].aksi+' ('+fmtWaktu(logStore[0].at)+')':''):'—';
+  applyLogVisibility()}
 function logTerfilter(){
+  if(!isAdmin())return[];
   const q=($('logSearch').value||'').trim().toLowerCase();
   const fu=$('logUserFilter').value,fj=$('logJenisFilter').value;
   return logStore.filter(l=>{
@@ -6831,6 +6870,7 @@ function logTerfilter(){
       .join(' ').toLowerCase().includes(q))return false;
     return true})}
 function renderLogFilters(){
+  if(!isAdmin()){applyLogVisibility();return}
   const fu=$('logUserFilter'),fj=$('logJenisFilter');
   const curU=fu.value,curJ=fj.value;
   const users=authStore.users.map(u=>u.username);
@@ -6847,6 +6887,8 @@ function renderLogFilters(){
   jenis.forEach(j=>{const o=document.createElement('option');o.value=j;o.textContent=j;fj.append(o)});
   fj.value=[...fj.options].some(o=>o.value===curJ)?curJ:'semua'}
 function renderLogList(){
+  if(!isAdmin()){applyLogVisibility();return}
+  applyLogVisibility();
   renderLogFilters();
   const list=logTerfilter();
   $('logCount').textContent=list.length+' dari '+logStore.length+' catatan';
@@ -6971,6 +7013,7 @@ function renderAkun(){
   $('akunPerangkat').textContent=ses.device||perangkatRingkas();
   $('kelolaCard').hidden=!isAdmin();
   if(isAdmin())renderUserList();
+  applyLogVisibility();
   renderLogList();renderLoginSummary();applyAksesUI()}
 /* form jabatan */
 JABATAN_OPTS.forEach(j=>{const o=document.createElement('option');
@@ -7042,6 +7085,7 @@ $('logResetFilter').onclick=()=>{
   $('logSearch').value='';$('logUserFilter').value='semua';$('logJenisFilter').value='semua';
   renderLogList()};
 $('logExportBtn').onclick=()=>{
+  if(!guardLog())return;
   const list=logTerfilter();
   if(!list.length){toast('Tidak ada log yang cocok dengan filter untuk diekspor.');return}
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -7131,15 +7175,32 @@ $('logoutBtn').onclick=async()=>{
   applyAuthGate();
   toast('Sudah keluar. Sampai jumpa, '+(u.panggilan||u.nama)+'.')};
 $('userChip').onclick=()=>showScreen('akun');
-/* hook navigasi: layar Akun selalu segar */
+/* hook navigasi: layar Akun selalu segar.
+   v1.6.5: route 'log' (termasuk hash #log/#log-aktivitas) hanya admin utama;
+   pengguna lain ditolak dan diarahkan ke Beranda, kartu log tetap tersembunyi
+   dan kosong. Admin diarahkan ke Info Login, ke kartu Log Aktivitas. */
 const _showScreen15=showScreen;
 showScreen=function(name){
+  if(name==='log'||name==='log-aktivitas'||name==='aktivitas'){
+    if(!guardLog()){
+      try{history.replaceState(null,'',location.pathname+location.search+'#beranda')}catch(e){}
+      _showScreen15('beranda');applyLogVisibility();return}
+    _showScreen15('akun');renderAkun();
+    const card=$('logCard');
+    if(card&&card.scrollIntoView)try{card.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+    return}
   _showScreen15(name);
-  if(name==='akun')renderAkun()};
+  if(name==='akun')renderAkun();
+  else applyLogVisibility()};
+function handleLogHash(){
+  const h=(location.hash||'').replace(/^#\/?/,'').toLowerCase();
+  if(['log','log-aktivitas','aktivitas','screen-log'].includes(h))showScreen('log');
+  else if(h==='akun'||h==='screen-akun')showScreen('akun')}
+window.addEventListener('hashchange',handleLogHash);
 /* init v1.5.0 */
 applyAuthGate();
 renderLoginSummary();
-if(currentUser())renderAkun();
+if(currentUser()){renderAkun();handleLogHash()}
 </script>
 <script>
 if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');const check=()=>reg.update().catch(()=>{});check();setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage({type:'SKIP_WAITING'});});});}catch(e){}});}
