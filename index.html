@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.7">
+<meta name="app-version" content="1.6.8">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,6 +164,16 @@ td input{width:100%;min-width:64px;padding:10px 8px;border:1.5px solid var(--sag
 .bottomnav button.on{background:var(--sage-bg);color:var(--green)}
 .overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:grid;place-items:center;padding:20px;z-index:50}
 .dialog{background:#fff;border-radius:22px;padding:22px;max-width:460px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:86dvh;overflow:auto}
+.dialog.gabung{max-width:560px}
+.gabungsum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.gabunglist{max-height:42dvh;overflow:auto;border:1px solid var(--line,#dfe7d8);border-radius:14px;padding:6px 10px;margin:10px 0}
+.gabungrow{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid #eef2e6;cursor:pointer}
+.gabungrow:last-child{border-bottom:0}
+.gabungrow input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.gabungrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gabungrow .tx b{overflow-wrap:anywhere}
+.gabungrow .tx span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.gabungbtns{display:grid;gap:10px;margin-top:12px}
 .dialog h3{font-size:18px;margin-bottom:10px}
 .dialog p{color:var(--muted);line-height:1.6;white-space:pre-line;margin-bottom:18px}
 .dialog textarea{width:100%;min-height:180px;margin-bottom:14px;font-size:13px}
@@ -1098,7 +1108,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.7</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.8</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1117,7 +1127,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Masuk Observasi Sistem</h1>
-      <p>Observasi Sistem <b id="loginVersion">v1.6.7</b> - observasi agronomi dan evaluasi manajemen kebun</p>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.8</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1136,6 +1146,19 @@ label.f>span.pwrow{display:flex;gap:8px}
     <div class="btnrow">
       <button class="btn soft" id="dlgCancel">Batal</button>
       <button class="btn" id="dlgOk">Ya</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="gabungOverlay" hidden>
+  <div class="dialog gabung" role="dialog" aria-modal="true" aria-labelledby="gabungTitle">
+    <h3 id="gabungTitle">Terima Update — pratinjau gabung</h3>
+    <div class="gabungsum" id="gabungSummary"></div>
+    <p class="muted" id="gabungNote"></p>
+    <div class="gabunglist" id="gabungList"></div>
+    <div class="gabungbtns">
+      <button class="btn" id="gabungBtn">Gabungkan Data</button>
+      <button class="btn soft" id="gabungTimpaBtn">Timpa Semua (cara lama)</button>
+      <button class="btn soft" id="gabungBatalBtn">Batal</button>
     </div>
   </div>
 </div>
@@ -1174,7 +1197,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.7';
+const APP_VERSION='1.6.8';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -1230,6 +1253,9 @@ function age(v){let a=String(v||'').trim().split(/\s*[-/]\s*/);const Y=refYear()
   let n=a.map(x=>Y-Number(x)).sort((x,y)=>x-y);
   return n.length===2&&n[0]!==n[1]?n.join('–'):String(n[0])}
 function migrate(){db.prep=db.prep||{};
+  if(!Array.isArray(db.tombstones))db.tombstones=[];
+  db.tombstones=db.tombstones.filter(t=>t&&typeof t==='object'&&
+    ['titik','manajemen','blok','evaluasi','foto'].includes(t.kind)&&t.id);
   if(!Array.isArray(db.log))db.log=[];
   if(!Array.isArray(db.exportQueue))db.exportQueue=[];
   if(!db.system||typeof db.system!=='object')db.system={};
@@ -1694,7 +1720,7 @@ function field(parent,obj,k,label,type,opts,change){
   el.value=obj[k]??'';
   el.addEventListener('input',()=>{
     if(!guardEdit('mengedit data')){el.value=obj[k]??'';return}
-    obj[k]=el.value;change();save()});
+    obj[k]=el.value;if(typeof stampEntitas==='function')stampEntitas(obj);change();save()});
   l.append(el);parent.append(l);return el;
 }
 
@@ -1733,6 +1759,7 @@ function prep(){migrate();const el=$('prep');el.replaceChildren();
     del.setAttribute('aria-label','Hapus blok');
     del.onclick=async()=>{if(!guardAdmin('menghapus blok'))return;
       if(await confirmDlg('Hapus blok?','Hapus blok dari registrasi? Data observasi tetap aman.','Hapus',true)){
+      catatHapus('blok',b,'Blok '+(b.blok||'-'));
       db.blocks=db.blocks.filter(x=>x.id!==b.id);migrate();prep();renderList();save();
       if(typeof logActivity==='function')logActivity('Hapus blok','Blok '+(b.blok||'-')+(b.idBlok?' ('+b.idBlok+')':''))}};
     const pick=document.createElement('button');pick.className='selbtn';
@@ -1749,7 +1776,7 @@ function prep(){migrate();const el=$('prep');el.replaceChildren();
       inp.dataset.blockId=b.id;inp.dataset.field=k;
       if(type==='number'){inp.type='number';inp.step='any';inp.min='0';inp.inputMode='decimal'}
       inp.oninput=()=>{if(!guardEdit('mengedit blok')){inp.value=b[k]||'';return}
-        b[k]=inp.value;inp.classList.remove('bad');
+        b[k]=inp.value;stampEntitas(b);inp.classList.remove('bad');
         ageVal.textContent=(age(b.tahunTanam)||'—')+' tahun';
         t.textContent='Blok '+(i+1)+(b.blok?' — '+b.blok:'');
         updatePrep();syncCtx();save()};
@@ -1769,7 +1796,7 @@ function prep(){migrate();const el=$('prep');el.replaceChildren();
   });
   const add=document.createElement('button');add.className='btn soft';add.textContent='+ Tambah blok';
   add.onclick=()=>{if(!guardEdit('menambah blok'))return;
-    db.blocks.push({id:uid(),blok:'',idBlok:'',luasBlokHa:'',tahunTanam:''});prep();save();
+    db.blocks.push(stampEntitas({id:uid(),blok:'',idBlok:'',luasBlokHa:'',tahunTanam:''}));prep();save();
     if(typeof logActivity==='function')logActivity('Tambah blok','Blok baru di registrasi persiapan')};
   el.append(add);
   const stats=document.createElement('div');stats.className='grid2';stats.style.margin='14px 0';
@@ -1821,7 +1848,7 @@ async function applyPrep(){
   const t=norm(r.blok)===norm(b.blok)?r.titik:String(nextPoint(b));
   Object.assign(r,{blok:b.blok.trim(),idBlok:b.idBlok||'',titik:t,luasBlokHa:b.luasBlokHa,
     tahunTanam:b.tahunTanam,umurTanaman:age(b.tahunTanam),selesai:false});
-  identity(r);refresh();updatePrep();save();showScreen('form');
+  stampEntitas(r);identity(r);refresh();updatePrep();save();showScreen('form');
   toast('Blok '+b.blok+' diterapkan ke titik ini.');
 }
 document.querySelectorAll('.applyPrepBtn').forEach(b=>b.onclick=applyPrep);
@@ -2032,7 +2059,7 @@ function renderFruit(r){ensurePhotoFields(r);
       inp.value=p[k]??'';inp.setAttribute('aria-label','Pokok '+(i+1)+' '+
         (k==='bakal'?'bakal buah':'buah '+k));
       inp.oninput=()=>{if(!guardEdit('mengedit data pokok')){inp.value=p[k]??'';return}
-        p[k]=inp.value;r.selesai=false;rowTotal();totals();refresh();save()};
+        p[k]=inp.value;r.selesai=false;stampEntitas(r);rowTotal();totals();refresh();save()};
       td.append(inp);tr.append(td)}
     rowTotal();tr.append(total);
     const td=document.createElement('td'),del=document.createElement('button');
@@ -2043,7 +2070,7 @@ function renderFruit(r){ensurePhotoFields(r);
       if(r.foto.some(x=>x.palmId===p.idPokok)){
         toast('Pokok ini masih punya foto (generatif/dokumentasi). Hapus fotonya dahulu agar tidak kehilangan kaitan.');return}
       if(!emptyPalm(p)&&!await confirmDlg('Hapus pokok?','Hapus data pokok ini?','Hapus',true))return;
-      r.perPokok.splice(i,1);r.selesai=false;renderFruit(r);refresh();save()};
+      r.perPokok.splice(i,1);r.selesai=false;stampEntitas(r);renderFruit(r);refresh();save()};
     td.append(del);tr.append(td);body.append(tr);
     const prow=document.createElement('tr');prow.className='palm-photo-row';
     const ptd=document.createElement('td');ptd.colSpan=6;
@@ -2058,7 +2085,7 @@ function renderFruit(r){ensurePhotoFields(r);
     b.textContent='+ '+n+' pokok';
     b.onclick=()=>{if(!guardEdit('menambah pokok'))return;
       r.perPokok.push(...Array.from({length:n},()=>({hitam:'',matang:'',bakal:''})));
-      ensurePhotoFields(r);renderFruit(r);refresh();save()};
+      ensurePhotoFields(r);stampEntitas(r);renderFruit(r);refresh();save()};
     buttons.append(b)}
   el.append(buttons,stats);totals();photoSelect(r);
 }
@@ -2107,6 +2134,7 @@ function renderList(){
       if(photoBusy){toast('Tunggu pemrosesan foto.');return}
       if(r.foto&&r.foto.length){toast('Hapus dokumentasi titik terlebih dahulu.');return}
       if(!await confirmDlg('Hapus titik?','Hapus titik ini?','Hapus',true))return;
+      catatHapus('titik',r,'Blok '+(r.blok||'-')+' Titik '+(r.titik||'-'));
       db.records=db.records.filter(a=>a.id!==r.id);
       if(active===r.id){active=null;$('editor').hidden=true;$('formEmpty').hidden=false}
       save();renderList();
@@ -2130,7 +2158,7 @@ async function closeEditor(complete){
   const errs=validate(r,complete);
   if(errs.length){$('error').textContent=errs.join(' ');
     $('error').scrollIntoView({behavior:'smooth',block:'center'});return}
-  r.selesai=complete;save();
+  r.selesai=complete;stampEntitas(r);save();
   if(typeof logActivity==='function')logActivity(complete?'Titik selesai':'Draft titik',
     'Blok '+(r.blok||'-')+' Titik '+(r.titik||'-')+' · '+(num(r,'pokokDiamati')||0)+' pokok');
   toast(complete?'Titik selesai dan tersimpan.':'Draft tersimpan.');
@@ -2162,7 +2190,7 @@ $('add').onclick=()=>{
   const r={id:uid(),perPokok:Array.from({length:5},()=>({hitam:'',matang:'',bakal:''})),
     tanggal:db.meta.tanggal,blok:b.blok.trim(),idBlok:b.idBlok||'',titik:String(nextPoint(b)),
     luasBlokHa:b.luasBlokHa,tahunTanam:b.tahunTanam,umurTanaman:age(b.tahunTanam),selesai:false};
-  db.records.push(r);updatePrep();save();
+  stampEntitas(r);db.records.push(r);updatePrep();save();
   if(typeof logActivity==='function')logActivity('Tambah titik','Blok '+r.blok+' Titik '+r.titik);
   edit(r.id);
 };
@@ -2326,7 +2354,8 @@ function renderManajemen(){
   ['agronomi','manajemen','tindak'].forEach(t=>{
     const el=$('mtab-'+t);if(el)el.hidden=t!==mgmtTab});
   renderMgmtLists()}
-function mgmtChanged(){save();renderMgmtLists()}
+function mgmtChanged(){const m=(db.manajemen||[]).find(x=>x.id===activeMgmt);
+  if(m)stampEntitas(m);save();renderMgmtLists()}
 function mgmtSelect(parent,obj,k,label,opts,change){
   const l=document.createElement('label');l.className='f';
   const sp=document.createElement('span');sp.textContent=label;l.append(sp);
@@ -2417,6 +2446,8 @@ async function deleteMgmt(m){
     'Hapus evaluasi '+m.kategori+' ('+mgmtLokasiText(m)+')'+
     ((m.foto||[]).length?' beserta '+m.foto.length+' foto buktinya':'')+'?','Hapus',true))return;
   const keys=(m.foto||[]).map(p=>p.storageKey||p.id);
+  catatHapus('manajemen',m,m.kategori+' · '+mgmtLokasiText(m));
+  (m.foto||[]).forEach(p=>catatHapus('foto',p,photoRelationText(m,p),{parentId:m.id}));
   db.manajemen=db.manajemen.filter(x=>x.id!==m.id);
   if(activeMgmt===m.id)closeMgmtEditor();
   save();
@@ -2433,7 +2464,7 @@ $('mgmtAdd').onclick=()=>{
     kategori:'Manajer kebun',penilaian:defaultPenilaian('Manajer kebun'),
     temuan:'',evaluasi:'',dampak:'',tindakLanjut:'',prioritas:'Sedang',pic:'',
     targetTanggal:'',status:'Belum ditindaklanjuti',foto:[]};
-  db.manajemen.push(m);save();mgmtTab='manajemen';
+  stampEntitas(m);db.manajemen.push(m);save();mgmtTab='manajemen';
   if(typeof logActivity==='function')logActivity('Tambah evaluasi manajemen',m.kategori+' · '+mgmtLokasiText(m));
   renderManajemen();renderList();openMgmtEditor(m.id,true);
   toast('Evaluasi manajemen baru dibuat. Isi temuan dan tindak lanjutnya.')};
@@ -2470,7 +2501,7 @@ $('mgmtSave').onclick=()=>{
   m.tanggal=db.meta.tanggal;
   if(m.status==='Selesai'&&!m.tanggalSelesai)m.tanggalSelesai=todayStr();
   if(m.status!=='Selesai')m.tanggalSelesai='';
-  save();closeMgmtEditor();
+  stampEntitas(m);save();closeMgmtEditor();
   if(typeof logActivity==='function')logActivity('Simpan evaluasi manajemen',
     m.kategori+' · '+mgmtLokasiText(m)+' · '+m.status);
   renderManajemen();renderList();
@@ -2622,6 +2653,7 @@ function exportData(){
       jumlahFotoBuktiPenyelesaian:(m.foto||[]).filter(p=>p.fieldKey==='buktiPenyelesaian').length})),
     evaluasiSementara:db.evaluasiSementara||[],
     evaluasiAktif:db.evaluasiAktif||null,
+    tombstones:JSON.parse(JSON.stringify(db.tombstones||[])),
     ujiPerangkat:db.ujiPerangkat||{},
     validasi:{jumlahMasalah:masalah.length,masalah},
     rekap:rekapData()}}
@@ -2788,14 +2820,31 @@ $('import').onchange=async e=>{
     const v=JSON.parse(await file.text());
     if(!Array.isArray(v.observasi)||!v.identitas||
       v.observasi.some(r=>!r||typeof r!=='object'))throw Error('format');
+    const rencana=buatRencanaGabung(normalisasiGabung('json',v));
+    const jawab=await dialogGabung('Impor cadangan JSON — pratinjau gabung',
+      rencana,'File JSON membawa metadata foto saja, tanpa file foto: '+
+      'foto di perangkat ini dipertahankan, foto baru dari JSON tidak ikut '+
+      '(pakai Backup ZIP lengkap untuk foto). Isi file: '+
+      v.observasi.length+' titik, '+
+      (Array.isArray(v.manajemen)?v.manajemen.length:0)+
+      ' evaluasi manajemen, tanggal '+
+      (v.tanggal||v.identitas.tanggal||'-')+'.');
+    if(!jawab.pilihan)return;
+    if(jawab.pilihan==='gabung'){
+      if(typeof createSnapshot==='function')
+        createSnapshot('Otomatis sebelum gabung JSON');
+      const hasil=await terapkanGabung(rencana,jawab.dipilih);
+      segarkanSesudahGabung();showScreen('beranda');
+      if(typeof logActivity==='function')logActivity('Gabung JSON (Terima Update)',
+        '+'+hasil.tambah+' baru · '+hasil.perbarui+' diperbarui · '+
+        hasil.hapus+' dihapus');
+      toast('Data tergabung: +'+hasil.tambah+' baru, '+hasil.perbarui+
+        ' diperbarui, '+hasil.hapus+' dihapus. Data lain di perangkat tetap.');
+      return}
     if(allPhotos().length){
       await infoDlg('Data aktif memiliki foto',
-        'Gunakan backup ZIP sebelum mengganti data. Untuk menjaga relasi foto, gunakan Pulihkan ZIP lengkap.');
+        'Timpa Semua dari JSON tidak dilakukan karena data aktif memiliki foto. Gunakan Gabungkan Data, atau Pulihkan ZIP lengkap untuk mengganti utuh beserta foto.');
       return}
-    if(!await confirmDlg('Impor cadangan JSON?',
-      'Ganti seluruh data aktif dengan cadangan ini ('+v.observasi.length+' titik, '+
-      (Array.isArray(v.manajemen)?v.manajemen.length:0)+' evaluasi manajemen, tanggal '+
-      (v.tanggal||v.identitas.tanggal||'-')+')?'))return;
     const tgl=v.tanggal||v.identitas.tanggal||todayStr();
     if(typeof createSnapshot==='function')createSnapshot('Otomatis sebelum impor JSON');
     db={meta:{...v.identitas,tanggal:tgl},prep:{...(v.persiapan||{})},
@@ -2809,6 +2858,7 @@ $('import').onchange=async e=>{
         const o={...rest,id:m.id||uid(),foto:[]};ensurePhotoFields(o);return o}),
       evaluasiSementara:Array.isArray(v.evaluasiSementara)?v.evaluasiSementara:[],
       evaluasiAktif:v.evaluasiAktif||null,
+      tombstones:Array.isArray(v.tombstones)?v.tombstones:[],
       ujiPerangkat:v.ujiPerangkat||db.ujiPerangkat||{}};
     migrate();active=null;closeMgmtEditor();
     $('editor').hidden=true;$('formEmpty').hidden=false;
@@ -2980,7 +3030,7 @@ function photoMeta(p,r){const idx=palmIndexOf(r,p.palmId);
     pokokKe:idx>=0?idx+1:null,category:p.category||'Umum',caption:p.caption||'',
     geo:p.geo||null,taken:p.taken||null,timeSource:p.timeSource||'',
     quality:p.quality||'',bytes:p.bytes||0,mime:p.mime||'image/jpeg',
-    name:p.name||'',addedAt:p.addedAt||null}}
+    name:p.name||'',addedAt:p.addedAt||null,updatedAt:p.updatedAt||p.addedAt||null}}
 function photoRelationSummary(r){
   const counts=new Map();
   for(const p of r.foto||[]){
@@ -3101,7 +3151,9 @@ async function deletePhotoRecord(r,p){
   if(photoBusy){toast('Tunggu pemrosesan foto selesai.');return false}
   if(!await confirmDlg('Hapus foto?',
     'Hapus foto '+photoRelationText(r,p)+' dari observasi?','Hapus',true))return false;
+  catatHapus('foto',p,photoRelationText(r,p),{parentId:r.id});
   r.foto=r.foto.filter(x=>x.id!==p.id);if('selesai' in r)r.selesai=false;
+  stampEntitas(r);
   if(save())try{await delPhoto(p.storageKey||p.id)}catch(e){}
   refreshPhotoCounts();renderPhotos();refresh();refreshAllPhotoWidgets();
   if(typeof renderMgmtLists==='function')renderMgmtLists();
@@ -3219,6 +3271,7 @@ $('photoViewer').addEventListener('click',e=>{if(e.target===$('photoViewer'))clo
 $('viewerCaption').onchange=()=>{if(!viewerState)return;
   if(!guardEdit('mengedit keterangan foto')){$('viewerCaption').value=viewerState.p.caption||'';return}
   viewerState.p.caption=$('viewerCaption').value;
+  stampEntitas(viewerState.p);stampEntitas(viewerState.r);
   if('selesai' in viewerState.r)viewerState.r.selesai=false;save();viewerChanged();toast('Keterangan foto disimpan.')};
 $('viewerSaveCoord').onclick=()=>{if(!viewerState)return;
   if(!guardEdit('menyimpan koordinat foto'))return;
@@ -3280,7 +3333,7 @@ async function renderPhotos(){
     desc.placeholder='Keterangan foto';desc.value=p.caption||'';
     desc.onchange=()=>{if(!guardEdit('mengedit keterangan foto')){
         desc.value=p.caption||'';return}
-      p.caption=desc.value;r.selesai=false;save()};
+      p.caption=desc.value;r.selesai=false;stampEntitas(p);stampEntitas(r);save()};
     const tools=document.createElement('div');tools.className='phototools';
     const button=(text,fn,cls)=>{const b=document.createElement('button');
       b.textContent=text;if(cls)b.className=cls;b.onclick=fn;tools.append(b);return b};
@@ -3386,7 +3439,8 @@ async function addPhotos(files,source,binding,hooks){
         addedAt:new Date().toISOString()};
       p.storageKey=p.id;
       await putPhoto(p.storageKey,b);
-      r.foto.push(p);if('selesai' in r)r.selesai=false;success++;
+      p.updatedAt=p.addedAt;r.foto.push(p);if('selesai' in r)r.selesai=false;
+      stampEntitas(r);success++;
       if(!save())say('Metadata belum tersimpan. Segera buat backup ZIP.',true);
     }catch(e){errors.push(f.name+': '+e.message)}}
   }catch(e){errors.push(e.message)}
@@ -3591,10 +3645,36 @@ async function restoreZip(file){
           (p.fieldKey!==undefined&&typeof p.fieldKey!=='string'))
           throw Error('Relasi foto tidak valid');
         pids.add(p.id)}}
+    const fotoBlob=new Map();
+    for(const r of [...v.observasi,...(v.manajemen||[])])
+      for(const p of r.foto||[])
+        fotoBlob.set(String(p.id),
+          m.get(p.path).slice(0,m.get(p.path).size,'image/jpeg'));
+    const rencana=buatRencanaGabung(
+      normalisasiGabung('zip',v,{fotoBlob}));
+    const jawab=await dialogGabung('Pulihkan ZIP — pratinjau gabung',
+      rencana,prev.ringkasan.replace(/\n/g,' · ')+'.');
+    if(!jawab.pilihan)return;
     if(typeof createSnapshot==='function')
-      createSnapshot('Otomatis sebelum pulihkan ZIP');
-    if(!await confirmDlg('Pulihkan ZIP lengkap? (preview terverifikasi)',
-      prev.ringkasan+'\n\nData aktif akan diganti. Snapshot lokal data sekarang sudah dibuat; ekspor cadangan ZIP terlebih dahulu bila perlu.'))return;
+      createSnapshot(jawab.pilihan==='gabung'
+        ?'Otomatis sebelum gabung ZIP':'Otomatis sebelum pulihkan ZIP');
+    if(jawab.pilihan==='gabung'){
+      const hasil=await terapkanGabung(rencana,jawab.dipilih);
+      segarkanSesudahGabung();
+      if(typeof logActivity==='function')logActivity('Gabung ZIP (Terima Update)',
+        '+'+hasil.tambah+' baru · '+hasil.perbarui+' diperbarui · '+
+        hasil.hapus+' dihapus · checksum '+
+        (prev.integrityOk?'cocok':'backup lama'));
+      if(typeof setDeviceTest==='function')
+        setDeviceTest('restoreZip','lulus','Restore gabung ZIP berhasil: +'+
+          hasil.tambah+' baru · '+hasil.perbarui+' diperbarui · '+
+          hasil.hapus+' dihapus · '+prev.integrity);
+      $('backupStatus').textContent='Gabung ZIP berhasil: +'+hasil.tambah+
+        ' baru, '+hasil.perbarui+' diperbarui, '+hasil.hapus+' dihapus. '+
+        prev.integrity;
+      toast('Data tergabung: +'+hasil.tambah+' baru, '+hasil.perbarui+
+        ' diperbarui, '+hasil.hapus+' dihapus.');
+      return}
     for(const r of [...v.observasi,...(v.manajemen||[])])for(const p of r.foto||[]){
       const b=m.get(p.path).slice(0,m.get(p.path).size,'image/jpeg');
       p.storageKey=uid();p.bytes=b.size;
@@ -3605,6 +3685,7 @@ async function restoreZip(file){
       selected:v.blokAktif,records:v.observasi,manajemen:v.manajemen||[],
       evaluasiSementara:Array.isArray(v.evaluasiSementara)?v.evaluasiSementara:[],
       evaluasiAktif:v.evaluasiAktif||null,
+      tombstones:Array.isArray(v.tombstones)?v.tombstones:[],
       ujiPerangkat:v.ujiPerangkat||old.ujiPerangkat||{},
       log:[],exportQueue:old.exportQueue||[],system:old.system||{}};
     migrate();db.records.forEach(ensurePhotoFields);
@@ -3630,6 +3711,511 @@ async function restoreZip(file){
     $('backupStatus').textContent='Restore gagal: '+e.message;
   }finally{photoBusy=false;$('zipImport').value=''}
 }
+
+/* ---------- restore gabung "Terima Update" (v1.6.8) ----------
+   Arahan ro 22 Dec 2026: restore/terima file backup tidak lagi menimpa
+   diam-diam. Pratinjau dulu: +N baru ditambahkan; N sama isi beda
+   diperbarui menurut terakhir diubah (updatedAt per entitas; file lama
+   tanpa updatedAt tidak menimpa data lokal diam-diam); N cuma di
+   perangkat ini tetap; N yang dihapus di file ikut terhapus lewat
+   tombstone yang ikut backup (hapus mencatat tombstone). Daftar
+   perubahan bisa dicek dan dicentang; tombol utama "Gabungkan Data",
+   "Timpa Semua (cara lama)", "Batal".
+   Berlaku untuk Pulihkan ZIP lengkap, Impor cadangan JSON, dan Pulihkan
+   snapshot lokal. Foto ikut gabung per entitas: blob ZIP dimasukkan ke
+   IndexedDB, blob foto/entitas terhapus dibersihkan. Impor identitas
+   AgroCore (preview per ID blok) dan ekspor JSON ber-ID ke AgroCore
+   tidak diubah; tombstone/updatedAt hanya field tambahan di backup. */
+function stampEntitas(o){if(o&&typeof o==='object')o.updatedAt=new Date().toISOString();return o}
+function catatHapus(kind,ent,label,extra){
+  if(!Array.isArray(db.tombstones))db.tombstones=[];
+  const id=ent&&ent.id?String(ent.id):'';
+  if(!id)return;
+  const t={kind,id,label:label||'',deletedAt:new Date().toISOString(),...(extra||{})};
+  if(kind==='blok'&&ent.idBlok)t.idBlok=String(ent.idBlok);
+  db.tombstones=db.tombstones.filter(x=>!(x.kind===kind&&String(x.id)===id));
+  db.tombstones.push(t)}
+const cloneGabung=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const escGabung=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function canonGabung(v){
+  if(Array.isArray(v))return '['+v.map(canonGabung).join(',')+']';
+  if(v&&typeof v==='object')return '{'+Object.keys(v).sort()
+    .filter(k=>v[k]!==undefined)
+    .map(k=>JSON.stringify(k)+':'+canonGabung(v[k])).join(',')+'}';
+  return JSON.stringify(v===undefined?null:v)}
+const samaGabung=(a,b)=>canonGabung(a)===canonGabung(b);
+function bersihFotoMeta(p){
+  return{id:String(p.id||''),section:p.section||'10',
+    fieldKey:p.fieldKey||'dokumentasiUmum',palmId:p.palmId||'',
+    category:p.category||'Umum',caption:p.caption||'',
+    geo:p.geo||null,taken:p.taken||null,quality:p.quality||'',name:p.name||''}}
+function fotoCanon(list){
+  return (Array.isArray(list)?list:[]).map(bersihFotoMeta)
+    .sort((a,b)=>a.id.localeCompare(b.id))}
+function bersihTitik(r){
+  const o=cloneGabung(r)||{};
+  ['foto','idTitik','idPelanggan','idKebun','namaKebun','titikInfo',
+   'generatif','defisiensi','jumlahFoto','janjangPerPokok','bbc',
+   'bakalPerPokok','updatedAt','tanggal'].forEach(k=>delete o[k]);
+  ['hitam','matang','bakal','totalJanjang','pokokDiamati']
+    .forEach(k=>{o[k]=Number(o[k])||0});
+  if(Array.isArray(o.perPokok))o.perPokok=o.perPokok.map(q=>({
+    idPokok:q.idPokok||'',hitam:String(q.hitam??''),
+    matang:String(q.matang??''),bakal:String(q.bakal??'')}));
+  return o}
+function bersihManajemen(m){
+  const o=cloneGabung(m)||{};
+  ['foto','idPelanggan','idKebun','penilaianRingkasan','terbuka',
+   'jumlahFoto','updatedAt','tanggal'].forEach(k=>delete o[k]);
+  return o}
+function bersihBlok(b){
+  const o=cloneGabung(b)||{};delete o.updatedAt;
+  ['blok','idBlok','luasBlokHa','tahunTanam','populasi','sph']
+    .forEach(k=>{if(o[k]==null)o[k]='';else o[k]=String(o[k])});
+  return o}
+function bersihEvaluasi(ev){
+  const o=sanitizeEvaluasi(cloneGabung(ev));
+  if(!o)return null;
+  delete o.updatedAt;delete o.tersimpan;return o}
+function bersihMeta(m){
+  const o=cloneGabung(m)||{};delete o.updatedAt;
+  if(o.idPelanggan==null)o.idPelanggan='';
+  if(o.idKebun==null)o.idKebun='';
+  return o}
+function bersihPrep(p){const o=cloneGabung(p)||{};delete o.updatedAt;return o}
+function labelTitik(r){return 'Titik Blok '+(r.blok||'-')+' Titik '+(r.titik??'-')}
+function labelManajemen(m){
+  return 'Manajemen '+(m.kategori||'-')+
+    (m.blok?' · Blok '+m.blok:(m.lokasi?' · '+m.lokasi:''))}
+function labelBlok(b){
+  return 'Blok '+(b.blok||'(belum diisi)')+(b.idBlok?' ['+b.idBlok+']':'')}
+function labelEvaluasi(ev){
+  return 'Evaluasi '+(ev.cakupanLabel||'Kegiatan')+
+    (ev.tanggalKegiatan?' · '+fmtTanggal(ev.tanggalKegiatan):'')}
+const LABEL_KIND={titik:'Titik',manajemen:'Manajemen',blok:'Blok',
+  evaluasi:'Evaluasi',foto:'Foto',identitas:'Identitas',persiapan:'Persiapan'};
+/* Normalisasi masukan (export ZIP/JSON atau db snapshot) ke daftar entitas.
+   fotoBlob: Map fotoId->Blob (ZIP). fotoKeys: Set storageKey yang blob-nya
+   ada di IndexedDB (snapshot). JSON: keduanya kosong, foto metadata saja. */
+function normalisasiGabung(sumber,v,opts){
+  opts=opts||{};
+  const dariDb=sumber==='snapshot';
+  const records=(dariDb?(v.records||[]):(v.observasi||[]))
+    .filter(r=>r&&typeof r==='object');
+  const manajemen=(dariDb?(v.manajemen||[]):(v.manajemen||[]))
+    .filter(m=>m&&typeof m==='object');
+  const blocks=(dariDb?(v.blocks||[]):(v.blokTerdaftar||[]))
+    .filter(b=>b&&typeof b==='object');
+  let evaluasi=(v.evaluasiSementara||[]).filter(e=>e&&typeof e==='object');
+  const aktif=v.evaluasiAktif&&typeof v.evaluasiAktif==='object'
+    ?v.evaluasiAktif:null;
+  if(aktif&&aktif.id&&!evaluasi.some(e=>e.id===aktif.id))
+    evaluasi=[...evaluasi,aktif];
+  return{sumber,
+    meta:dariDb?(v.meta||{}):(v.identitas||{}),
+    prep:dariDb?(v.prep||{}):(v.persiapan||{}),
+    tanggal:v.tanggal||(dariDb?(v.meta||{}).tanggal:(v.identitas||{}).tanggal)||'',
+    blocks,records,manajemen,evaluasi,aktif,
+    tombstones:Array.isArray(v.tombstones)?v.tombstones:[],
+    fotoBlob:opts.fotoBlob||null,fotoKeys:opts.fotoKeys||null}}
+function fotoTersediaGabung(inp,p){
+  if(inp.sumber==='zip')return !!(inp.fotoBlob&&inp.fotoBlob.has(String(p.id)));
+  if(inp.sumber==='snapshot')
+    return !!(inp.fotoKeys&&inp.fotoKeys.has(p.storageKey||p.id));
+  return false}
+function fotoMasukGabung(inp,ent){
+  /* daftar foto masukan yang file-nya benar-benar ikut; sisanya dicatat */
+  const semua=Array.isArray(ent.foto)?ent.foto:[];
+  if(inp.sumber==='json')return{list:[],tanpaFile:semua.length};
+  const list=semua.filter(p=>p&&p.id&&fotoTersediaGabung(inp,p));
+  return{list,tanpaFile:semua.length-list.length}}
+function buatRencanaGabung(inp){
+  const items=[];let fotoTanpaFile=0;
+  const lokalTomb=Array.isArray(db.tombstones)?db.tombstones:[];
+  const masukTomb=(inp.tombstones||[]).filter(t=>t&&t.kind&&t.id);
+  const tombKey=t=>t.kind+'|'+String(t.id);
+  const tombMasuk=new Map(masukTomb.map(t=>[tombKey(t),t]));
+  const tombLokal=new Map(lokalTomb.map(t=>[tombKey(t),t]));
+  const daftar={
+    titik:{lokal:db.records||[],masuk:inp.records,bersih:bersihTitik,label:labelTitik,berfoto:true},
+    manajemen:{lokal:db.manajemen||[],masuk:inp.manajemen,bersih:bersihManajemen,label:labelManajemen,berfoto:true},
+    blok:{lokal:db.blocks||[],masuk:inp.blocks,bersih:bersihBlok,label:labelBlok},
+    evaluasi:{lokal:db.evaluasiSementara||[],masuk:inp.evaluasi,bersih:bersihEvaluasi,label:labelEvaluasi}};
+  const cocokBlok=(lokal,masuk,terpakai)=>{
+    let ex=lokal.find(b=>!terpakai.has(b.id)&&masuk.id&&b.id===masuk.id);
+    if(!ex&&norm(masuk.idBlok))ex=lokal.find(b=>!terpakai.has(b.id)&&
+      norm(b.idBlok)===norm(masuk.idBlok));
+    if(!ex&&norm(masuk.blok))ex=lokal.find(b=>!terpakai.has(b.id)&&
+      norm(b.blok)===norm(masuk.blok)&&(!norm(b.idBlok)||!norm(masuk.idBlok)));
+    return ex||null};
+  for(const[kind,cfg]of Object.entries(daftar)){
+    const terpakai=new Set();
+    const masukIds=new Set();
+    for(const masuk of cfg.masuk){
+      const idMasuk=masuk.id?String(masuk.id):'';
+      if(idMasuk){
+        if(masukIds.has(idMasuk))continue; /* duplikat di file: yang pertama dipakai */
+        masukIds.add(idMasuk)}
+      let ex=null;
+      if(kind==='blok')ex=cocokBlok(cfg.lokal,masuk,terpakai);
+      else if(idMasuk)ex=cfg.lokal.find(x=>String(x.id)===idMasuk)||null;
+      if(ex)terpakai.add(ex.id);
+      const label=cfg.label(masuk);
+      const foto=cfg.berfoto?fotoMasukGabung(inp,masuk):{list:[],tanpaFile:0};
+      if(!ex){
+        /* entitas baru, kecuali sudah dihapus di perangkat ini (tombstone lokal) */
+        const tomb=idMasuk?tombLokal.get(kind+'|'+idMasuk):null;
+        const tombBlok=kind==='blok'&&norm(masuk.idBlok)
+          ?lokalTomb.find(t=>t.kind==='blok'&&norm(t.idBlok)===norm(masuk.idBlok)):null;
+        const tHapus=tomb||tombBlok;
+        if(tHapus&&!(masuk.updatedAt&&masuk.updatedAt>tHapus.deletedAt)){
+          items.push({kind,id:idMasuk,label,aksi:'tetap',masuk,
+            alasan:'sudah dihapus di perangkat ini ('+
+              fmtWaktu(tHapus.deletedAt)+'), tidak ditambahkan lagi'});
+          continue}
+        fotoTanpaFile+=foto.tanpaFile;
+        items.push({kind,id:idMasuk||'(baru)',label,aksi:'tambah',masuk,
+          fotoList:foto.list,alasan:'baru dari file'+
+            (foto.list.length?' · '+foto.list.length+' foto ikut':'')+
+            (foto.tanpaFile?' · '+foto.tanpaFile+' foto tanpa file tidak ikut':'')});
+        continue}
+      /* entitas sama: bandingkan isi (tanpa updatedAt/foto) + foto */
+      const isiSama=samaGabung(cfg.bersih(ex),cfg.bersih(masuk));
+      let fotoSama=true;
+      if(cfg.berfoto&&inp.sumber!=='json')
+        fotoSama=samaGabung(fotoCanon(ex.foto),fotoCanon(foto.list));
+      if(isiSama&&fotoSama){
+        items.push({kind,id:String(ex.id),label,aksi:'tetap',lokal:ex,masuk,
+          alasan:'isi sama persis'});
+        continue}
+      const uLokal=ex.updatedAt||'',uMasuk=masuk.updatedAt||'';
+      if(uMasuk&&(!uLokal||uMasuk>uLokal)){
+        fotoTanpaFile+=foto.tanpaFile;
+        items.push({kind,id:String(ex.id),label,aksi:'perbarui',lokal:ex,masuk,
+          fotoList:foto.list,
+          alasan:'file lebih baru (diubah '+fmtWaktu(uMasuk)+
+            (uLokal?' vs perangkat '+fmtWaktu(uLokal):', perangkat tanpa stempel waktu')+')'+
+            (cfg.berfoto&&inp.sumber==='json'
+              ?' · foto di perangkat dipertahankan (JSON tanpa file foto)':'')+
+            (foto.tanpaFile?' · '+foto.tanpaFile+' foto tanpa file tidak ikut':'')});
+      }else if(uLokal&&uMasuk&&uLokal>=uMasuk){
+        items.push({kind,id:String(ex.id),label,aksi:'tetap',lokal:ex,masuk,
+          alasan:'perangkat ini lebih baru/sama (diubah '+fmtWaktu(uLokal)+
+            ' vs file '+fmtWaktu(uMasuk)+'), isi perangkat dipertahankan'});
+      }else{
+        items.push({kind,id:String(ex.id),label,aksi:'tetap',lokal:ex,masuk,
+          konflik:true,
+          alasan:'isi beda tapi '+(uMasuk?'':'file tanpa stempel waktu (backup lama)')+
+            (!uMasuk&&!uLokal?' dan perangkat juga tanpa stempel':'')+
+            ' — tidak ditimpa diam-diam; pakai Timpa Semua bila file ini yang benar'})}
+    }
+    /* lokal yang tidak ada di file: hapus bila ada tombstone di file,
+       selain itu tetap di perangkat */
+    for(const ex of cfg.lokal){
+      if(terpakai.has(ex.id))continue;
+      let tomb=tombMasuk.get(kind+'|'+String(ex.id));
+      if(!tomb&&kind==='blok'&&norm(ex.idBlok))
+        tomb=masukTomb.find(t=>t.kind==='blok'&&norm(t.idBlok)===norm(ex.idBlok));
+      const label=cfg.label(ex);
+      if(tomb){
+        if(ex.updatedAt&&ex.updatedAt>tomb.deletedAt){
+          items.push({kind,id:String(ex.id),label,aksi:'tetap',lokal:ex,
+            alasan:'dihapus di file ('+fmtWaktu(tomb.deletedAt)+
+              ') tapi diubah lagi di perangkat ini sesudahnya ('+
+              fmtWaktu(ex.updatedAt)+'), dipertahankan'});
+        }else{
+          items.push({kind,id:String(ex.id),label,aksi:'hapus',lokal:ex,tomb,
+            alasan:'dihapus di file ('+fmtWaktu(tomb.deletedAt)+
+              '), ikut terhapus'+
+              (cfg.berfoto&&(ex.foto||[]).length
+                ?' beserta '+(ex.foto||[]).length+' foto':'')})}
+      }else{
+        items.push({kind,id:String(ex.id),label,aksi:'tetapDiPerangkat',lokal:ex,
+          alasan:'cuma ada di perangkat ini, tetap dipertahankan'})}
+    }
+  }
+  /* tombstone foto: berlaku bila induknya tidak diganti dari file */
+  const indukDiganti=new Set(items
+    .filter(i=>(i.kind==='titik'||i.kind==='manajemen')&&
+      (i.aksi==='tambah'||i.aksi==='perbarui')).map(i=>i.kind+'|'+i.id));
+  for(const t of masukTomb){
+    if(t.kind!=='foto')continue;
+    for(const[kind,daftarLokal]of[['titik',db.records||[]],
+        ['manajemen',db.manajemen||[]]]){
+      const induk=daftarLokal.find(r=>(r.foto||[])
+        .some(p=>String(p.id)===String(t.id)));
+      if(!induk)continue;
+      if(indukDiganti.has(kind+'|'+String(induk.id)))break;
+      const p=induk.foto.find(x=>String(x.id)===String(t.id));
+      const uFoto=p.updatedAt||p.addedAt||'';
+      if(uFoto&&uFoto>t.deletedAt){
+        items.push({kind:'foto',id:String(t.id),
+          label:'Foto '+(t.label||photoRelationText(induk,p)),aksi:'tetap',
+          lokal:p,indukKind:kind,indukId:String(induk.id),
+          alasan:'dihapus di file tapi foto di perangkat lebih baru, dipertahankan'});
+      }else{
+        items.push({kind:'foto',id:String(t.id),
+          label:'Foto '+(t.label||photoRelationText(induk,p)),aksi:'hapus',
+          lokal:p,indukKind:kind,indukId:String(induk.id),tomb:t,
+          alasan:'dihapus di file ('+fmtWaktu(t.deletedAt)+
+            '), foto + file-nya ikut terhapus'})}
+      break}
+  }
+  /* identitas + persiapan: entitas tunggal */
+  const tunggal=(kind,label,lokal,masuk,bersih,kosong)=>{
+    if(!masuk||typeof masuk!=='object')return;
+    if(samaGabung(bersih(lokal),bersih(masuk))){
+      items.push({kind,id:kind,label,aksi:'tetap',lokal,masuk,
+        alasan:'isi sama persis'});return}
+    if(kosong(lokal)){
+      items.push({kind,id:kind,label,aksi:'tambah',lokal,masuk,
+        alasan:'perangkat ini masih kosong, diisi dari file'});return}
+    const uLokal=lokal.updatedAt||'',uMasuk=masuk.updatedAt||'';
+    if(uMasuk&&(!uLokal||uMasuk>uLokal)){
+      items.push({kind,id:kind,label,aksi:'perbarui',lokal,masuk,
+        alasan:'file lebih baru (diubah '+fmtWaktu(uMasuk)+')'});
+    }else if(uLokal&&uMasuk&&uLokal>=uMasuk){
+      items.push({kind,id:kind,label,aksi:'tetap',lokal,masuk,
+        alasan:'perangkat ini lebih baru/sama, dipertahankan'});
+    }else{
+      items.push({kind,id:kind,label,aksi:'tetap',lokal,masuk,konflik:true,
+        alasan:'isi beda tapi file tanpa stempel waktu (backup lama) — '+
+          'tidak ditimpa diam-diam; pakai Timpa Semua bila file ini yang benar'})}};
+  tunggal('identitas','Identitas kegiatan'+
+      (inp.meta.namaKebun?' · '+inp.meta.namaKebun:''),
+    db.meta,inp.meta,bersihMeta,
+    m=>!norm(m.namaKebun)&&!norm(m.idKebun)&&!norm(m.idPelanggan));
+  if(Object.keys(bersihPrep(inp.prep)).length||
+      Object.keys(bersihPrep(db.prep)).length)
+    tunggal('persiapan','Persiapan',db.prep,inp.prep,bersihPrep,
+      p=>!Object.keys(bersihPrep(p)).length);
+  const hitung=a=>items.filter(i=>i.aksi===a).length;
+  return{inp,items,fotoTanpaFile,
+    ringkasan:{tambah:hitung('tambah'),perbarui:hitung('perbarui'),
+      hapus:hitung('hapus'),tetap:hitung('tetap'),
+      tetapDiPerangkat:hitung('tetapDiPerangkat'),
+      konflik:items.filter(i=>i.konflik).length}}}
+/* Dialog pratinjau gabung: daftar perubahan bisa dicek + dicentang.
+   Hasil: {pilihan:'gabung'|'timpa'|null, dipilih:Set kunci item} */
+let gabungResolve=null;
+function kunciItemGabung(i){return i.kind+'|'+i.id+'|'+i.aksi}
+function dialogGabung(judul,rencana,catatan){
+  return new Promise(res=>{
+    gabungResolve=res;
+    const r=rencana.ringkasan;
+    $('gabungTitle').textContent=judul;
+    $('gabungSummary').innerHTML=
+      '<span class="pill">+'+r.tambah+' baru ditambahkan</span>'+
+      '<span class="pill amber">'+r.perbarui+' diperbarui</span>'+
+      '<span class="pill grey">'+r.tetap+' tetap</span>'+
+      '<span class="pill grey">'+r.tetapDiPerangkat+' cuma di perangkat ini tetap</span>'+
+      '<span class="pill red">'+r.hapus+' dihapus ikut terhapus</span>'+
+      (r.konflik?'<span class="pill amber">'+r.konflik+' konflik tanpa stempel waktu</span>':'');
+    $('gabungNote').textContent=(catatan?catatan+' ':'')+
+      'Centang perubahan yang mau diterapkan, lalu tekan Gabungkan Data. '+
+      'Item hapus yang tidak dicentang dipertahankan dan ditandai sebagai '+
+      'terbaru. Timpa Semua mengganti seluruh data aktif seperti cara lama.';
+    const urut={tambah:0,perbarui:1,hapus:2,tetap:3,tetapDiPerangkat:4};
+    const pillAksi={tambah:'<span class="pill">Baru</span>',
+      perbarui:'<span class="pill amber">Diperbarui</span>',
+      hapus:'<span class="pill red">Dihapus</span>',
+      tetap:'<span class="pill grey">Tetap</span>',
+      tetapDiPerangkat:'<span class="pill grey">Di perangkat</span>'};
+    const list=$('gabungList');list.replaceChildren();
+    rencana.items.slice().sort((a,b)=>urut[a.aksi]-urut[b.aksi])
+      .forEach(i=>{
+        const row=document.createElement('label');row.className='gabungrow';
+        const bisa=['tambah','perbarui','hapus'].includes(i.aksi);
+        const cb=document.createElement('input');cb.type='checkbox';
+        cb.checked=bisa;cb.disabled=!bisa;
+        cb.dataset.kunci=kunciItemGabung(i);
+        cb.setAttribute('aria-label','Terapkan: '+i.label);
+        const tx=document.createElement('span');tx.className='tx';
+        tx.innerHTML='<b>'+escGabung(i.label)+'</b><span>'+
+          escGabung(i.alasan)+'</span>';
+        row.append(cb,tx);
+        const pill=document.createElement('span');
+        pill.innerHTML=pillAksi[i.aksi];row.append(pill.firstChild);
+        list.append(row)});
+    if(!rencana.items.length)
+      list.innerHTML='<p class="muted">Tidak ada data di file maupun perangkat.</p>';
+    $('gabungOverlay').hidden=false})}
+function tutupDialogGabung(pilihan){
+  const dipilih=new Set([...$('gabungList')
+    .querySelectorAll('input[type=checkbox]:checked')]
+    .map(cb=>cb.dataset.kunci));
+  $('gabungOverlay').hidden=true;
+  if(gabungResolve){gabungResolve({pilihan,dipilih});gabungResolve=null}}
+/* Terapkan rencana gabung. Blob foto ZIP dimasukkan dulu; blob lama yang
+   tidak lagi dirujuk dibersihkan sesudah metadata tersimpan. Gagal di
+   tengah: data lama dipertahankan, blob yang baru dimasukkan dibuang. */
+async function terapkanGabung(rencana,dipilih){
+  const inp=rencana.inp,old=db;
+  const merged=cloneGabung(db);
+  if(!Array.isArray(merged.tombstones))merged.tombstones=[];
+  const daftarMerged={titik:merged.records,manajemen:merged.manajemen,
+    blok:merged.blocks,evaluasi:merged.evaluasiSementara};
+  const inserts=[]; /* {key,blob} */
+  const siapkanFoto=(entBaru,fotoList)=>{
+    entBaru.foto=(fotoList||[]).map(p0=>{
+      const p=cloneGabung(p0);
+      ['path','relasi','pokokKe','evaluasiId','kategoriManajemen','idTitik',
+       'idPelanggan','idKebun','idBlok','blok','titik']
+        .forEach(k=>delete p[k]);
+      if(inp.sumber==='zip'){
+        p.storageKey=uid();p.bytes=inp.fotoBlob.get(String(p.id)).size;
+        inserts.push({key:p.storageKey,blob:inp.fotoBlob.get(String(p.id))});
+      }else if(!p.storageKey)p.storageKey=p.id;
+      return p})};
+  const hasil={tambah:0,perbarui:0,hapus:0};
+  try{
+    for(const i of rencana.items){
+      const dipilihItem=dipilih.has(kunciItemGabung(i));
+      if(i.aksi==='hapus'&&!dipilihItem){
+        /* dipertahankan atas pilihan pengguna: tandai terbaru + buang
+           tombstone-nya supaya tidak terhapus lagi pada gabung berikutnya */
+        const daftar=daftarMerged[i.kind];
+        const ex=daftar?daftar.find(x=>String(x.id)===i.id):null;
+        if(ex)stampEntitas(ex);
+        if(i.kind==='foto'){
+          const induk=(daftarMerged[i.indukKind]||[])
+            .find(x=>String(x.id)===i.indukId);
+          const p=induk&&(induk.foto||[]).find(x=>String(x.id)===i.id);
+          if(p)stampEntitas(p);
+          if(induk)stampEntitas(induk)}
+        merged.tombstones=merged.tombstones.filter(t=>
+          !(t.kind===i.kind&&String(t.id)===i.id));
+        continue}
+      if(!dipilihItem)continue;
+      if(i.kind==='identitas'){
+        merged.meta={...cloneGabung(i.masuk),
+          tanggal:i.masuk.tanggal||inp.tanggal||merged.meta.tanggal};
+        hasil[i.aksi]++;continue}
+      if(i.kind==='persiapan'){
+        merged.prep=cloneGabung(i.masuk);hasil[i.aksi]++;continue}
+      if(i.kind==='foto'){
+        const induk=(daftarMerged[i.indukKind]||[])
+          .find(x=>String(x.id)===i.indukId);
+        if(induk)induk.foto=(induk.foto||[])
+          .filter(p=>String(p.id)!==i.id);
+        hasil.hapus++;continue}
+      const daftar=daftarMerged[i.kind];
+      if(i.aksi==='hapus'){
+        const idx=daftar.findIndex(x=>String(x.id)===i.id);
+        if(idx>=0)daftar.splice(idx,1);
+        hasil.hapus++;continue}
+      if(i.aksi==='tambah'||i.aksi==='perbarui'){
+        const baru=cloneGabung(i.masuk);
+        if(i.kind==='titik'){
+          ['idTitik','idPelanggan','idKebun','namaKebun','titikInfo',
+           'generatif','defisiensi','jumlahFoto','janjangPerPokok','bbc',
+           'bakalPerPokok'].forEach(k=>delete baru[k]);
+          if(!baru.id)baru.id=uid();
+          if(!baru.tanggal)baru.tanggal=inp.tanggal||merged.meta.tanggal;
+          if(inp.sumber==='json'&&i.aksi==='perbarui')
+            baru.foto=cloneGabung((i.lokal&&i.lokal.foto)||[]);
+          else siapkanFoto(baru,i.fotoList);
+          ensurePhotoFields(baru)}
+        if(i.kind==='manajemen'){
+          ['idPelanggan','idKebun','penilaianRingkasan','terbuka','jumlahFoto']
+            .forEach(k=>delete baru[k]);
+          if(!baru.id)baru.id=uid();
+          if(i.aksi==='perbarui'&&i.lokal&&i.lokal.tanggal)
+            baru.tanggal=i.lokal.tanggal; /* tanggal ekspor = tanggal kegiatan */
+          if(inp.sumber==='json'&&i.aksi==='perbarui')
+            baru.foto=cloneGabung((i.lokal&&i.lokal.foto)||[]);
+          else siapkanFoto(baru,i.fotoList);
+          ensurePhotoFields(baru)}
+        if(i.kind==='blok'&&i.aksi==='perbarui'&&i.lokal){
+          baru.id=i.lokal.id; /* id internal lokal dipertahankan */
+          if(!norm(baru.idBlok)&&norm(i.lokal.idBlok))
+            baru.idBlok=i.lokal.idBlok}
+        if(i.kind==='blok'&&!baru.id)baru.id=uid();
+        if(i.kind==='evaluasi'){
+          const bersih=sanitizeEvaluasi(baru);
+          Object.keys(baru).forEach(k=>delete baru[k]);
+          Object.assign(baru,bersih);
+          if(i.masuk.updatedAt)baru.updatedAt=i.masuk.updatedAt}
+        const idx=daftar.findIndex(x=>String(x.id)===String(baru.id));
+        if(idx>=0)daftar[idx]=baru;else daftar.push(baru);
+        hasil[i.aksi]++}
+    }
+    /* tombstone gabungan: union lokal + file, yang terbaru per entitas;
+       buang tombstone untuk entitas yang hidup dan lebih baru */
+    const tombMap=new Map();
+    [...(old.tombstones||[]),...(inp.tombstones||[]),
+     ...merged.tombstones].forEach(t=>{
+      if(!t||!t.kind||!t.id)return;
+      const k=t.kind+'|'+String(t.id),ada=tombMap.get(k);
+      if(!ada||String(t.deletedAt||'')>String(ada.deletedAt||''))
+        tombMap.set(k,cloneGabung(t))});
+    /* pilihan tidak menghapus di atas sudah membuang tombstone dari
+       merged.tombstones, tapi union menghidupkannya lagi: buang ulang */
+    for(const i of rencana.items)
+      if(i.aksi==='hapus'&&!dipilih.has(kunciItemGabung(i)))
+        tombMap.delete(i.kind+'|'+i.id);
+    const hidup=new Map();
+    [['titik',merged.records],['manajemen',merged.manajemen],
+     ['blok',merged.blocks],['evaluasi',merged.evaluasiSementara]]
+      .forEach(([kind,daftar])=>(daftar||[]).forEach(x=>
+        hidup.set(kind+'|'+String(x.id),x)));
+    merged.tombstones=[...tombMap.values()].filter(t=>{
+      const ex=hidup.get(t.kind+'|'+String(t.id));
+      if(ex&&ex.updatedAt&&ex.updatedAt>t.deletedAt)return false;
+      if(t.kind==='foto'){
+        const ada=[...(merged.records||[]),...(merged.manajemen||[])]
+          .some(r=>(r.foto||[]).some(p=>String(p.id)===String(t.id)&&
+            (p.updatedAt||p.addedAt||'')>t.deletedAt));
+        if(ada)return false}
+      return true});
+    if(!merged.blocks.length)
+      merged.blocks.push({id:uid(),blok:'',idBlok:'',luasBlokHa:'',
+        tahunTanam:'',populasi:'',sph:''});
+    if(!merged.blocks.some(b=>b.id===merged.selected))
+      merged.selected=(merged.blocks.find(b=>norm(b.blok))||
+        merged.blocks[0]).id;
+    if(merged.evaluasiAktif&&merged.evaluasiAktif.id){
+      const salinan=(merged.evaluasiSementara||[])
+        .find(e=>e.id===merged.evaluasiAktif.id);
+      if(salinan)merged.evaluasiAktif=cloneGabung(salinan);
+      else if(rencana.items.some(i=>i.kind==='evaluasi'&&i.aksi==='hapus'&&
+          dipilih.has(kunciItemGabung(i))&&
+          i.id===String(merged.evaluasiAktif.id)))
+        merged.evaluasiAktif=null}
+    else if(!merged.evaluasiAktif&&inp.aktif&&inp.aktif.id){
+      const salinan=(merged.evaluasiSementara||[])
+        .find(e=>e.id===inp.aktif.id);
+      if(salinan)merged.evaluasiAktif=cloneGabung(salinan)}
+    /* masukkan blob foto baru dulu, baru tukar metadata */
+    for(const ins of inserts)await putPhoto(ins.key,ins.blob);
+    db=merged;migrate();
+    db.records.forEach(ensurePhotoFields);
+    (db.manajemen||[]).forEach(ensurePhotoFields);
+    if(!save()){db=old;throw Error('Penyimpanan metadata gagal')}
+  }catch(e){
+    db=old;
+    for(const ins of inserts)try{await delPhoto(ins.key)}catch(_){}
+    throw e}
+  /* bersihkan blob lama yang tidak lagi dirujuk (foto/entitas terhapus
+     atau diganti dari file) */
+  const dirujuk=new Set(allPhotos().map(p=>p.storageKey||p.id));
+  const lama=[...(old.records||[]),...(old.manajemen||[])]
+    .flatMap(r=>r.foto||[]).map(p=>p.storageKey||p.id).filter(Boolean);
+  for(const k of new Set(lama))
+    if(!dirujuk.has(k))try{await delPhoto(k)}catch(e){}
+  return hasil}
+function segarkanSesudahGabung(){
+  active=null;closeMgmtEditor();
+  $('editor').hidden=true;$('formEmpty').hidden=false;
+  meta();prep();renderList();renderManajemen();photoStats();
+  if(typeof syncEvalScopeUI==='function')syncEvalScopeUI();
+  if(typeof renderEvaluasiResult==='function')renderEvaluasiResult();
+  if(typeof updateEvalTiles==='function')updateEvalTiles();
+  if(typeof renderSystem==='function')renderSystem()}
+
+$('gabungBtn').onclick=()=>tutupDialogGabung('gabung');
+$('gabungTimpaBtn').onclick=()=>tutupDialogGabung('timpa');
+$('gabungBatalBtn').onclick=()=>tutupDialogGabung(null);
 
 /* ---------- wiring foto & export ---------- */
 $('photoPalm').onchange=()=>{photoPage=0;renderPhotos()};
@@ -3789,6 +4375,7 @@ function sanitizeEvaluasi(ev){
     .forEach(k=>statistik[k]=st[k]==null?null:numOr(st[k],null));
   const kt=(ev.konteks&&typeof ev.konteks==='object')?ev.konteks:{};
   return{id:str(ev.id)||uid(),dibuatPada:str(ev.dibuatPada)||new Date().toISOString(),
+    updatedAt:str(ev.updatedAt)||str(ev.dibuatPada)||'',
     tanggalKegiatan:str(ev.tanggalKegiatan)||todayStr(),
     cakupan:['kegiatan','kebun','blok','titik'].includes(ev.cakupan)?ev.cakupan:'kegiatan',
     cakupanLabel:str(ev.cakupanLabel)||'Kegiatan',blok:str(ev.blok),titikId:str(ev.titikId),
@@ -5006,7 +5593,7 @@ function generateEvaluasi(){
   const scope=$('evalScope').value;
   if(scope==='blok'&&!$('evalBlok').value){toast('Belum ada blok. Isi persiapan blok terlebih dahulu.');return}
   if(scope==='titik'&&!$('evalTitik').value){toast('Belum ada titik. Tambah titik pengamatan terlebih dahulu.');return}
-  db.evaluasiAktif=buildEvaluasi(scope,$('evalBlok').value,$('evalTitik').value);
+  db.evaluasiAktif=stampEntitas(buildEvaluasi(scope,$('evalBlok').value,$('evalTitik').value));
   save();renderEvaluasiResult();updateEvalTiles();
   if(typeof logActivity==='function')logActivity('Generate evaluasi sementara',
     db.evaluasiAktif.cakupanLabel);
@@ -5086,7 +5673,7 @@ function renderEvaluasiResult(){
   const kta=document.createElement('textarea');kta.value=ev.kesimpulan||'';
   kta.style.minHeight='120px';kta.setAttribute('aria-label','Kesimpulan sementara');
   kta.oninput=()=>{if(!guardEdit('mengedit kesimpulan evaluasi')){kta.value=ev.kesimpulan||'';return}
-    ev.kesimpulan=kta.value;ev.tersimpan=false;save();refreshEvalPreview()};
+    ev.kesimpulan=kta.value;ev.tersimpan=false;stampEntitas(ev);save();refreshEvalPreview()};
   kesCard.append(kh,khint,kta);el.append(kesCard);
   const tCard=document.createElement('div');tCard.className='card';
   const th=document.createElement('h3');th.textContent='Tindak lanjut (dapat diedit)';
@@ -5101,13 +5688,13 @@ function renderEvaluasiResult(){
     const del=document.createElement('button');del.className='iconbtn';del.textContent='×';
     del.setAttribute('aria-label','Hapus tindak lanjut '+(i+1));
     del.onclick=()=>{if(!guardAdmin('menghapus tindak lanjut evaluasi'))return;
-      ev.tindakLanjut.splice(i,1);ev.tersimpan=false;save();
+      ev.tindakLanjut.splice(i,1);ev.tersimpan=false;stampEntitas(ev);save();
       renderEvaluasiResult();toast('Tindak lanjut dihapus.')};
     hd.append(bt,del);box.append(hd);
     const ta=document.createElement('textarea');ta.value=t.teks||'';
     ta.setAttribute('aria-label','Teks tindak lanjut '+(i+1));
     ta.oninput=()=>{if(!guardEdit('mengedit tindak lanjut evaluasi')){ta.value=t.teks||'';return}
-      t.teks=ta.value;ev.tersimpan=false;save();refreshEvalPreview()};
+      t.teks=ta.value;ev.tersimpan=false;stampEntitas(ev);save();refreshEvalPreview()};
     box.append(ta);
     const g=document.createElement('div');g.className='grid2';g.style.marginTop='10px';
     const mkField=(label,val,type,on)=>{
@@ -5120,7 +5707,7 @@ function renderEvaluasiResult(){
       else{inp=document.createElement('input');inp.type=type;inp.value=val||''}
       const valAwal=inp.value;
       inp.oninput=inp.onchange=()=>{if(!guardEdit('mengedit tindak lanjut evaluasi')){inp.value=valAwal;return}
-        on(inp.value);ev.tersimpan=false;save();refreshEvalPreview()};
+        on(inp.value);ev.tersimpan=false;stampEntitas(ev);save();refreshEvalPreview()};
       l.append(inp);g.append(l)};
     mkField('PIC',t.pic,'text',v=>t.pic=v);
     mkField('Target tanggal',t.target,'date',v=>t.target=v);
@@ -5132,7 +5719,7 @@ function renderEvaluasiResult(){
   addT.onclick=()=>{if(!guardEdit('menambah tindak lanjut evaluasi'))return;
     ev.tindakLanjut.push({id:uid(),teks:'',pic:'',target:'',
     prioritas:'Sedang',status:'Belum ditindaklanjuti',sumber:'Manual'});
-    ev.tersimpan=false;save();renderEvaluasiResult()};
+    ev.tersimpan=false;stampEntitas(ev);save();renderEvaluasiResult()};
   tCard.append(addT);el.append(tCard);
   const act=document.createElement('div');act.className='card';
   const ah=document.createElement('h3');ah.textContent='Simpan & pilihan lain';
@@ -5144,7 +5731,7 @@ function renderEvaluasiResult(){
     b.className='btn '+cls;b.textContent=label;b.onclick=fn;stack.append(b);return b};
   mkBtn('Simpan evaluasi ke riwayat','',()=>{
     if(!guardEdit('menyimpan evaluasi ke riwayat'))return;
-    ev.tersimpan=true;
+    ev.tersimpan=true;stampEntitas(ev);
     const copy=JSON.parse(JSON.stringify(ev));
     const idx=(db.evaluasiSementara||[]).findIndex(x=>x.id===ev.id);
     if(idx>=0)db.evaluasiSementara[idx]=copy;else db.evaluasiSementara.unshift(copy);
@@ -5186,6 +5773,7 @@ function renderEvalHistory(){
     del.onclick=async()=>{if(!guardAdmin('menghapus evaluasi tersimpan'))return;
       if(!await confirmDlg('Hapus evaluasi tersimpan?',
       'Hapus evaluasi sementara '+ev.cakupanLabel+' dari riwayat?','Hapus',true))return;
+      catatHapus('evaluasi',ev,ev.cakupanLabel);
       db.evaluasiSementara=db.evaluasiSementara.filter(x=>x.id!==ev.id);
       save();renderEvalHistory();updateEvalTiles();
       if(typeof logActivity==='function')logActivity('Hapus evaluasi tersimpan',ev.cakupanLabel);
@@ -5811,15 +6399,15 @@ async function importMaster(file){
         norm(b.blok)===norm(nb.blok));
       if(ex){ex.blok=nb.blok;if(nb.idBlok)ex.idBlok=nb.idBlok;
         if(nb.luasBlokHa)ex.luasBlokHa=nb.luasBlokHa;
-        if(nb.tahunTanam)ex.tahunTanam=nb.tahunTanam;update++}
-      else{db.blocks.push({id:uid(),...nb});tambah++}});
+        if(nb.tahunTanam)ex.tahunTanam=nb.tahunTanam;stampEntitas(ex);update++}
+      else{db.blocks.push(stampEntitas({id:uid(),...nb}));tambah++}});
     db.blocks=db.blocks.filter(b=>norm(b.blok)||db.blocks.length===1);
     if(!db.blocks.some(b=>b.id===db.selected))db.selected=db.blocks[0].id;
     db.records.forEach(r=>{const b=db.blocks.find(x=>norm(x.blok)===norm(r.blok));
       if(b&&b.idBlok)r.idBlok=b.idBlok});
     (db.manajemen||[]).forEach(m=>{const b=db.blocks.find(x=>norm(x.blok)===norm(m.blok));
       if(b&&b.idBlok)m.idBlok=b.idBlok});
-    migrate();save();meta();prep();renderList();renderManajemen();renderSystem();
+    stampEntitas(db.meta);migrate();save();meta();prep();renderList();renderManajemen();renderSystem();
     logActivity('Impor master AgroCore',tambah+' blok baru, '+update+' diperbarui');
     $('masterStatus').textContent='Master tergabung: '+tambah+' blok baru, '+update+
       ' blok diperbarui. ID pelanggan '+(db.meta.idPelanggan||'-')+', ID kebun '+(db.meta.idKebun||'-')+'.';
@@ -5987,7 +6575,7 @@ function applyIdentitas(){
           if(byId||byName){r.blok=nb.nama;r.idBlok=nb.id;relinked++}};
         db.records.forEach(relink);
         (db.manajemen||[]).forEach(relink)}
-      ex.blok=nb.nama;ex.idBlok=nb.id;
+      ex.blok=nb.nama;ex.idBlok=nb.id;stampEntitas(ex);
       if(nb.luasHa)ex.luasBlokHa=nb.luasHa;
       if(nb.tahunTanam)ex.tahunTanam=nb.tahunTanam;
       if(nb.populasi)ex.populasi=nb.populasi;
@@ -5995,8 +6583,8 @@ function applyIdentitas(){
       if(!firstImported)firstImported=ex;
       if(x.status==='berubah')berubah++;else tetap++;
     }else{
-      const b={id:uid(),blok:nb.nama,idBlok:nb.id,luasBlokHa:nb.luasHa,
-        tahunTanam:nb.tahunTanam,populasi:nb.populasi,sph:nb.sph};
+      const b=stampEntitas({id:uid(),blok:nb.nama,idBlok:nb.id,luasBlokHa:nb.luasHa,
+        tahunTanam:nb.tahunTanam,populasi:nb.populasi,sph:nb.sph});
       db.blocks.push(b);if(!firstImported)firstImported=b;baru++}});
   if(!db.blocks.length)db.blocks.push({id:uid(),blok:'',idBlok:'',luasBlokHa:'',
     tahunTanam:'',populasi:'',sph:''});
@@ -6005,7 +6593,7 @@ function applyIdentitas(){
     db.selected=(firstImported||db.blocks[0]).id;
   pendingIdentitas=null;
   $('identitasPreview').hidden=true;
-  migrate();save();meta();prep();renderList();
+  stampEntitas(db.meta);migrate();save();meta();prep();renderList();
   if(typeof renderManajemen==='function')renderManajemen();
   setDeviceTest('importIdentitas','lulus','Identitas diterima: '+
     data.pelanggan.nama+' ('+data.pelanggan.id+') · '+data.kebun.nama+
@@ -6190,11 +6778,26 @@ function renderSystem(){
       restore.onclick=async()=>{
         if(!guardEdit('memulihkan snapshot'))return;
         if(photoBusy){toast('Tunggu pemrosesan foto selesai.');return}
-        if(!await confirmDlg('Pulihkan snapshot?',
-          'Ganti data aktif dengan snapshot '+fmtWaktu(sn.at)+' ('+sn.label+')? '+
-          'File foto mengikuti IndexedDB saat ini; foto yang sudah dihapus permanen tidak kembali. '+
-          'Snapshot data sekarang dibuat dulu.','Ya, pulihkan',true))return;
+        let fotoKeys=new Set();
+        try{fotoKeys=new Set(await photoIO('readonly',st=>st.getAllKeys()))}
+        catch(e){}
+        const rencana=buatRencanaGabung(normalisasiGabung('snapshot',
+          JSON.parse(JSON.stringify(sn.db)),{fotoKeys}));
+        const jawab=await dialogGabung('Pulihkan snapshot — pratinjau gabung',
+          rencana,'Snapshot '+fmtWaktu(sn.at)+' ('+sn.label+'). '+
+          'File foto mengikuti IndexedDB saat ini; foto yang sudah dihapus '+
+          'permanen tidak kembali.');
+        if(!jawab.pilihan)return;
         createSnapshot('Otomatis sebelum pulihkan snapshot');
+        if(jawab.pilihan==='gabung'){
+          const hasil=await terapkanGabung(rencana,jawab.dipilih);
+          segarkanSesudahGabung();
+          logActivity('Gabung snapshot (Terima Update)',sn.label+' · '+
+            fmtWaktu(sn.at)+' · +'+hasil.tambah+' baru · '+
+            hasil.perbarui+' diperbarui · '+hasil.hapus+' dihapus');
+          toast('Snapshot tergabung: +'+hasil.tambah+' baru, '+
+            hasil.perbarui+' diperbarui, '+hasil.hapus+' dihapus.');
+          return}
         db=JSON.parse(JSON.stringify(sn.db));migrate();
         db.records.forEach(ensurePhotoFields);(db.manajemen||[]).forEach(ensurePhotoFields);
         active=null;closeMgmtEditor();$('editor').hidden=true;$('formEmpty').hidden=false;
@@ -6529,6 +7132,8 @@ function markAutosave(){
   db.system.lastAutosaveAt=now;
   const r=db.records.find(x=>x.id===active);
   if(r){r.updatedAt=now;if(!r.selesai)db.system.lastDraftId=r.id}
+  const mm=(db.manajemen||[]).find(x=>x.id===activeMgmt);
+  if(mm)mm.updatedAt=now;
   save();
   if(!autosaveDomTimer)autosaveDomTimer=setTimeout(()=>{
     autosaveDomTimer=null;renderFieldStatus();renderFinishChecklist()},350)}
@@ -6718,7 +7323,7 @@ async function renderGallery(){
     cap.setAttribute('aria-label','Keterangan foto '+x.sumber);
     cap.onchange=()=>{if(!guardEdit('mengedit keterangan foto')){
         cap.value=p.caption||'';return}
-      p.caption=cap.value;
+      p.caption=cap.value;stampEntitas(p);stampEntitas(owner);
       if('selesai' in owner)owner.selesai=false;
       save();renderGallery();refreshPhotoCounts();
       toast('Keterangan lampiran foto disimpan.')};

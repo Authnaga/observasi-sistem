@@ -1,4 +1,4 @@
-const CACHE='observasi-sistem-v21';
+const CACHE='observasi-sistem-v22';
 const PREFIX='observasi-sistem-';
 const ASSETS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
