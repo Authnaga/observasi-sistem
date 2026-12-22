@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.3">
+<meta name="app-version" content="1.6.4">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1098,7 +1098,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.3</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.4</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1118,7 +1118,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Observasi Sawit</h1>
       <p>Masuk dulu untuk membuka observasi tanaman dan evaluasi manajemen kebun di perangkat ini.</p>
-      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.3</b></span></div>
+      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.4</b></span></div>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1176,7 +1176,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.3';
+const APP_VERSION='1.6.4';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -1500,7 +1500,7 @@ function tombolHapusAdmin(b){
   return /(^|\s)hapus(\s|$)/.test(t)}
 const AKSES_TOMBOL_MUTASI_ID=new Set(['add','draft','finish','mgmtAdd','mgmtSave',
   'cameraBtn','identitasTerima','sysSnapshotNow','fieldToggle','formFieldToggle',
-  'viewerSaveCoord','viewerGps']);
+  'viewerSaveCoord','viewerGps','queueAdd','queueRun']);
 function tombolMutasiLihat(b){
   if(AKSES_TOMBOL_MUTASI_ID.has(b.id))return true;
   const t=teksTombol(b);
@@ -1511,7 +1511,8 @@ function tombolMutasiLihat(b){
     /ambil foto|pilih galeri/.test(t)||/ganti dengan rincian/.test(t)||
     /(^|\s)pulihkan(\s|$)/.test(t)||/(^|\s)(impor|import)(\s|$)/.test(t)||
     /terima identitas/.test(t)||/buat snapshot/.test(t)||
-    /(aktifkan|matikan) mode lapangan/.test(t)||/koordinat manual/.test(t)}
+    /(aktifkan|matikan) mode lapangan/.test(t)||/koordinat manual/.test(t)||
+    /^jalankan( antrean)?$/.test(t)||/masuk antrean/.test(t)}
 let aksesApplying=false;
 function applyAksesUI(){
   if(aksesApplying||!document.body)return;
@@ -1702,7 +1703,8 @@ function prep(){migrate();const el=$('prep');el.replaceChildren();
       const inp=document.createElement('input');inp.value=b[k]||'';
       inp.dataset.blockId=b.id;inp.dataset.field=k;
       if(type==='number'){inp.type='number';inp.step='any';inp.min='0';inp.inputMode='decimal'}
-      inp.oninput=()=>{b[k]=inp.value;inp.classList.remove('bad');
+      inp.oninput=()=>{if(!guardEdit('mengedit blok')){inp.value=b[k]||'';return}
+        b[k]=inp.value;inp.classList.remove('bad');
         ageVal.textContent=(age(b.tahunTanam)||'—')+' tahun';
         t.textContent='Blok '+(i+1)+(b.blok?' — '+b.blok:'');
         updatePrep();syncCtx();save()};
@@ -1984,7 +1986,8 @@ function renderFruit(r){ensurePhotoFields(r);
       inp.dataset.fruit=k;inp.dataset.palmIndex=i;
       inp.value=p[k]??'';inp.setAttribute('aria-label','Pokok '+(i+1)+' '+
         (k==='bakal'?'bakal buah':'buah '+k));
-      inp.oninput=()=>{p[k]=inp.value;r.selesai=false;rowTotal();totals();refresh();save()};
+      inp.oninput=()=>{if(!guardEdit('mengedit data pokok')){inp.value=p[k]??'';return}
+        p[k]=inp.value;r.selesai=false;rowTotal();totals();refresh();save()};
       td.append(inp);tr.append(td)}
     rowTotal();tr.append(total);
     const td=document.createElement('td'),del=document.createElement('button');
@@ -2285,7 +2288,8 @@ function mgmtSelect(parent,obj,k,label,opts,change){
   const sel=document.createElement('select');
   opts.forEach(v=>sel.append(new Option(v,v)));
   sel.value=obj[k]||opts[0];
-  sel.onchange=()=>{obj[k]=sel.value;(change||mgmtChanged)()};
+  sel.onchange=()=>{if(!guardEdit('mengedit evaluasi manajemen')){sel.value=obj[k]||opts[0];return}
+    obj[k]=sel.value;(change||mgmtChanged)()};
   l.append(sel);parent.append(l);return sel}
 function openMgmtEditor(id,scroll){
   const m=(db.manajemen||[]).find(x=>x.id===id);if(!m)return;
@@ -2313,7 +2317,8 @@ function openMgmtEditor(id,scroll){
   if(m.blok&&![...bsel.options].some(o=>o.value===m.blok))
     bsel.append(new Option(m.blok,m.blok));
   bsel.value=m.blok||'';
-  bsel.onchange=()=>{m.blok=bsel.value;
+  bsel.onchange=()=>{if(!guardEdit('mengedit evaluasi manajemen')){bsel.value=m.blok||'';return}
+    m.blok=bsel.value;
     const b=db.blocks.find(x=>norm(x.blok)===norm(m.blok));
     m.idBlok=(b&&b.idBlok)||'';mgmtChanged();
     $('mgmtEditorTitle').textContent='Evaluasi '+m.kategori+' — '+mgmtLokasiText(m)};
@@ -4981,7 +4986,8 @@ function renderEvaluasiResult(){
   khint.textContent='Sunting kesimpulan sebelum download — preview dokumen di atas ikut berubah. Perubahan tersimpan otomatis di perangkat.';
   const kta=document.createElement('textarea');kta.value=ev.kesimpulan||'';
   kta.style.minHeight='120px';kta.setAttribute('aria-label','Kesimpulan sementara');
-  kta.oninput=()=>{ev.kesimpulan=kta.value;ev.tersimpan=false;save();refreshEvalPreview()};
+  kta.oninput=()=>{if(!guardEdit('mengedit kesimpulan evaluasi')){kta.value=ev.kesimpulan||'';return}
+    ev.kesimpulan=kta.value;ev.tersimpan=false;save();refreshEvalPreview()};
   kesCard.append(kh,khint,kta);el.append(kesCard);
   const tCard=document.createElement('div');tCard.className='card';
   const th=document.createElement('h3');th.textContent='Tindak lanjut (dapat diedit)';
@@ -5001,7 +5007,8 @@ function renderEvaluasiResult(){
     hd.append(bt,del);box.append(hd);
     const ta=document.createElement('textarea');ta.value=t.teks||'';
     ta.setAttribute('aria-label','Teks tindak lanjut '+(i+1));
-    ta.oninput=()=>{t.teks=ta.value;ev.tersimpan=false;save();refreshEvalPreview()};
+    ta.oninput=()=>{if(!guardEdit('mengedit tindak lanjut evaluasi')){ta.value=t.teks||'';return}
+      t.teks=ta.value;ev.tersimpan=false;save();refreshEvalPreview()};
     box.append(ta);
     const g=document.createElement('div');g.className='grid2';g.style.marginTop='10px';
     const mkField=(label,val,type,on)=>{
@@ -5012,7 +5019,9 @@ function renderEvaluasiResult(){
         (Array.isArray(type)?type:MGMT_PRIORITAS).forEach(v=>inp.append(new Option(v,v)));
         inp.value=val||(Array.isArray(type)?type[0]:'Sedang')}
       else{inp=document.createElement('input');inp.type=type;inp.value=val||''}
-      inp.oninput=inp.onchange=()=>{on(inp.value);ev.tersimpan=false;save();refreshEvalPreview()};
+      const valAwal=inp.value;
+      inp.oninput=inp.onchange=()=>{if(!guardEdit('mengedit tindak lanjut evaluasi')){inp.value=valAwal;return}
+        on(inp.value);ev.tersimpan=false;save();refreshEvalPreview()};
       l.append(inp);g.append(l)};
     mkField('PIC',t.pic,'text',v=>t.pic=v);
     mkField('Target tanggal',t.target,'date',v=>t.target=v);
@@ -5515,7 +5524,7 @@ function renderQueue(){
     tx.innerHTML='<b>'+escSys(QUEUE_LABEL[item.jenis]||item.jenis)+'</b><span>Ditambah '+
       escSys(fmtWaktu(item.createdAt))+' · '+escSys(item.status||'menunggu')+'</span>';
     const run=document.createElement('button');run.className='smallbtn';run.textContent='Jalankan';
-    run.onclick=async()=>{run.disabled=true;
+    run.onclick=async()=>{if(!guardEdit('menjalankan antrean export'))return;run.disabled=true;
       const ok=await runQueueItem(item.jenis);
       if(ok){db.exportQueue=db.exportQueue.filter(x=>x.id!==item.id);
         logActivity('Antrean export selesai',QUEUE_LABEL[item.jenis]||item.jenis)}
@@ -5526,11 +5535,13 @@ function renderQueue(){
       db.exportQueue=db.exportQueue.filter(x=>x.id!==item.id);save();renderQueue()};
     row.append(tx,run,del);el.append(row)})}
 $('queueAdd').onclick=()=>{
+  if(!guardEdit('menambah antrean export'))return;
   const jenis=$('queueJenis').value;
   db.exportQueue.push({id:uid(),jenis,createdAt:new Date().toISOString(),status:'menunggu'});
   save();renderQueue();
   toast((QUEUE_LABEL[jenis]||jenis)+' masuk antrean export.')};
 $('queueRun').onclick=async()=>{
+  if(!guardEdit('menjalankan antrean export'))return;
   const btn=$('queueRun');btn.disabled=true;
   try{
     let done=0;
@@ -7088,6 +7099,19 @@ $('loginForm').addEventListener('submit',e=>{
   authStore.lastLogin[u.username]=sekarang;
   authStore.session={username:u.username,loginAt:sekarang,device:perangkatRingkas()};
   saveAuth();
+  /* v1.6.4: muat ulang data dari penyimpanan saat ganti pengguna.
+     Mutasi memori yang tidak tersimpan (mis. percobaan akun Lihat saja
+     yang ditolak save() pusat) dibuang, supaya tidak ikut tersimpan
+     saat pengguna berikutnya menyimpan di sesi halaman yang sama. */
+  try{const s=localStorage.getItem(KEY);
+    if(s){db=JSON.parse(s);migrate();
+      db.records.forEach(ensurePhotoFields);
+      (db.manajemen||[]).forEach(ensurePhotoFields);
+      active=null;if(typeof closeMgmtEditor==='function')closeMgmtEditor();
+      $('editor').hidden=true;$('formEmpty').hidden=false;
+      meta();prep();renderList();renderManajemen();photoStats();
+      if(typeof renderEvaluasiResult==='function')renderEvaluasiResult();
+      if(typeof renderSystem==='function')renderSystem()}}catch(e){}
   $('loginError').textContent='';$('loginPass').value='';
   $('loginPass').type='password';$('loginTogglePw').textContent='Lihat';
   addLog('Login','Login berhasil',
