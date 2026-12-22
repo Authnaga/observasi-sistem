@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.5">
+<meta name="app-version" content="1.6.7">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1098,7 +1098,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.5</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.7</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1117,7 +1117,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Masuk Observasi Sistem</h1>
-      <p>Observasi Sistem <b id="loginVersion">v1.6.6</b> - observasi agronomi dan evaluasi manajemen kebun</p>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.7</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1174,7 +1174,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.6';
+const APP_VERSION='1.6.7';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -1284,6 +1284,17 @@ function blockError(b){if(!b||!norm(b.blok))return 'Isi nama blok.';
     return 'SPH blok tidak valid.';
   return ''}
 migrate();
+const BERKAS_INLINE_FIELDS=['dataUrl','dataURL','isi','base64','blob','berkas','fileData'];
+function stripBerkasReplacer(k,v){
+  if(k==='foto'&&Array.isArray(v))return v.map(p=>{
+    if(!p||typeof p!=='object')return p;
+    const c={...p};
+    for(const f of BERKAS_INLINE_FIELDS){
+      const val=c[f];
+      if(typeof val==='string'&&val.length>1000)continue; /* belum termigrasi */
+      delete c[f]}
+    return c});
+  return v}
 function save(){
   /* v1.6.2 hak akses: simpan data bersama hanya Admin / Bisa isi & edit.
      Lihat saja (atau belum login) ditolak di sini sebagai pengaman pusat;
@@ -1297,7 +1308,7 @@ function save(){
         toastAkses('Akun Lihat saja tidak bisa menyimpan perubahan. Minta admin mengubah hak akses bila perlu.')}
     return false}
   try{if(db.system&&!suppressChangeStamp)db.system.lastChangeAt=new Date().toISOString();
-    localStorage.setItem(KEY,JSON.stringify(db));
+    localStorage.setItem(KEY,JSON.stringify(db,stripBerkasReplacer));
     if(typeof scheduleAutoBackup==='function')scheduleAutoBackup();
     $('storage').textContent='Tersimpan otomatis di perangkat.';return true}
   catch(e){$('storage').textContent='Penyimpanan lokal tidak tersedia. Ekspor ZIP sebelum menutup halaman.';return false}}
@@ -2823,8 +2834,10 @@ $('reset').onclick=async()=>{
   if(!await confirmDlg('Konfirmasi terakhir',
     'Hapus data aktif dan mulai kegiatan kosong?','Hapus permanen',true))return;
   const old=db;photoBusy=true;
+  let idbSiap=false;
   try{
-    if(keys.length)await openPhotos();
+    try{await openPhotos();idbSiap=true}
+    catch(e){if(keys.length)throw e}
     db={meta:{tanggal:todayStr()},prep:{},records:[],manajemen:[],ujiPerangkat:old.ujiPerangkat||{}};migrate();
     if(!save()){db=old;throw Error('Reset metadata gagal. Data lama dipertahankan; foto tidak dihapus.')}
     active=null;closeMgmtEditor();renderToken++;photoURLs.forEach(u=>URL.revokeObjectURL(u));
@@ -2832,8 +2845,8 @@ $('reset').onclick=async()=>{
     $('editor').hidden=true;$('formEmpty').hidden=false;
     $('photoList').replaceChildren();$('photoCount').textContent='';
     meta();prep();renderList();renderManajemen();
-    if(keys.length){
-      try{await photoIO('readwrite',store=>{for(const k of keys)store.delete(k)})}
+    if(idbSiap){
+      try{await photoIO('readwrite',store=>store.clear())}
       catch(e){db=old;
         if(!save()){db={meta:{tanggal:todayStr()},prep:{},records:[],manajemen:[]};migrate();
           throw Error('Penghapusan foto gagal dan pemulihan metadata gagal. Gunakan backup ZIP lengkap.')}
@@ -2869,6 +2882,58 @@ async function photoIO(mode,fn){const d=await openPhotos();
 const getPhoto=k=>photoIO('readonly',s=>s.get(k));
 const putPhoto=(k,v)=>photoIO('readwrite',s=>s.put(v,k));
 const delPhoto=k=>photoIO('readwrite',s=>s.delete(k));
+/* v1.6.7 gudang berkas: foto asli tetap di IndexedDB ini (nama DB lama
+   dipertahankan supaya foto yang sudah ada tidak yatim); yang ditambah
+   hanya migrasi otomatis isi foto inline lama (dataUrl/isi/base64 di
+   metadata localStorage, mis. dari versi/impor lama) ke IndexedDB,
+   strip isi berkas saat save/snapshot, persist best-effort, dan reset
+   membersihkan seluruh store. Tampilan, kompresi, watermark, dan format
+   Evaluasi Sementara tidak diubah. Tidak ada lampiran dokumen di sistem
+   ini; semua berkas adalah foto terkompresi (Detail 2400px/Standar
+   1600px/Hemat 1000px) seperti sebelumnya. */
+function inlineFotoKeBlob(p){
+  for(const f of BERKAS_INLINE_FIELDS){
+    const v=p[f];
+    if(typeof v!=='string'||v.length<=1000)continue;
+    try{
+      if(v.startsWith('data:')){
+        const koma=v.indexOf(','),kepala=v.slice(0,koma);
+        const mime=(kepala.match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+        const bin=atob(v.slice(koma+1)),a=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+        return{field:f,blob:new Blob([a],{type:mime})}}
+      const bin=atob(v.replace(/\s/g,'')),a=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+      return{field:f,blob:new Blob([a],{type:p.mime||'image/jpeg'})};
+    }catch(e){return null}}
+  return null}
+let migrasiFotoPromise=null;
+function migrasiFotoInlineKeGudang(){
+  if(migrasiFotoPromise)return migrasiFotoPromise;
+  migrasiFotoPromise=(async()=>{
+    const target=allPhotos().filter(p=>p&&typeof p==='object'&&inlineFotoKeBlob(p));
+    if(!target.length)return 0;
+    let pindah=0;
+    for(const p of target){
+      const conv=inlineFotoKeBlob(p);if(!conv)continue;
+      if(!p.id)p.id=uid();
+      if(!p.storageKey)p.storageKey=p.id;
+      try{
+        const ada=await getPhoto(p.storageKey);
+        if(!ada)await putPhoto(p.storageKey,conv.blob);
+        BERKAS_INLINE_FIELDS.forEach(f=>delete p[f]);
+        if(!p.bytes)p.bytes=conv.blob.size;
+        if(!p.mime)p.mime=conv.blob.type||'image/jpeg';
+        pindah++;
+      }catch(e){/* IndexedDB gagal: field inline dipertahankan, coba lagi buka berikutnya */}}
+    if(pindah){
+      suppressChangeStamp=true;try{save()}finally{suppressChangeStamp=false}
+      try{photoStats()}catch(e){}}
+    return pindah})().catch(()=>0);
+  return migrasiFotoPromise}
+function mintaPersistGudang(){
+  try{if(navigator.storage&&navigator.storage.persist)
+    navigator.storage.persist().catch(()=>{})}catch(e){}}
 function allPhotos(){return[...db.records,...(db.manajemen||[])]
   .flatMap(r=>Array.isArray(r.foto)?r.foto:[])}
 /* Migrasi real kosong v1.4.2: kosongkan seluruh foto lama sekali jalan.
@@ -5136,7 +5201,8 @@ document.querySelectorAll('[data-gen-eval]').forEach(b=>
 db.records.forEach(ensurePhotoFields);
 (db.manajemen||[]).forEach(ensurePhotoFields);
 meta();prep();renderList();renderManajemen();photoStats();
-openPhotos().then(()=>photoMsg('Penyimpanan foto siap.'))
+openPhotos().then(()=>{photoMsg('Penyimpanan foto siap.');
+    mintaPersistGudang();migrasiFotoInlineKeGudang()})
   .catch(()=>photoMsg('IndexedDB tidak tersedia. Foto tidak dapat disimpan di browser ini.',true));
 suppressChangeStamp=true;try{save()}finally{suppressChangeStamp=false}
 </script>
@@ -5172,7 +5238,7 @@ function createSnapshot(label){
   if(snapBusy)return false;snapBusy=true;
   try{
     const snaps=loadSnapshots();
-    const copy=JSON.parse(JSON.stringify(db));delete copy.log;
+    const copy=JSON.parse(JSON.stringify(db,stripBerkasReplacer));delete copy.log;
     snaps.unshift({id:uid(),at:new Date().toISOString(),label:label||'Snapshot manual',
       titik:(copy.records||[]).length,manajemen:(copy.manajemen||[]).length,
       foto:[...(copy.records||[]),...(copy.manajemen||[])]
