@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.8">
+<meta name="app-version" content="1.6.9">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1108,7 +1108,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.8</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.9</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1127,7 +1127,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Masuk Observasi Sistem</h1>
-      <p>Observasi Sistem <b id="loginVersion">v1.6.8</b> - observasi agronomi dan evaluasi manajemen kebun</p>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.9</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1197,7 +1197,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.8';
+const APP_VERSION='1.6.9';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -1289,6 +1289,7 @@ function migrate(){db.prep=db.prep||{};
     for(const r of [...db.records,db.prep]){if(String(r.blok||'').trim()&&!db.blocks.some(b=>norm(b.blok)===norm(r.blok)))
       db.blocks.push({id:uid(),blok:r.blok,idBlok:r.idBlok||'',luasBlokHa:r.luasBlokHa||'',tahunTanam:r.tahunTanam||''})}}
   db.blocks.forEach(b=>{if(b.idBlok===undefined)b.idBlok='';
+    if(b.fase!=='TBM'&&b.fase!=='TM')b.fase='';
     if(b.populasi===undefined||b.populasi===null)b.populasi='';
     if(b.sph===undefined||b.sph===null)b.sph=''});
   if(!db.blocks.length)db.blocks.push({id:uid(),blok:'',idBlok:'',luasBlokHa:'',tahunTanam:''});
@@ -1303,7 +1304,10 @@ function blockError(b){if(!b||!norm(b.blok))return 'Isi nama blok.';
   const lk=Number(db.meta.luasKebunHa);
   if(Number.isFinite(lk)&&lk>0&&Number(b.luasBlokHa)>lk)
     return 'Luas blok melebihi luas kebun ('+lk+' ha).';
-  if(!age(b.tahunTanam))return 'Isi tahun tanam yang valid.';
+  if(String(b.tahunTanam??'').trim()===''){
+    if(b.fase!=='TBM'&&b.fase!=='TM')
+      return 'Isi tahun tanam yang valid, atau pilih fase TBM/TM bila tahun tanam tidak diketahui.'}
+  else if(!age(b.tahunTanam))return 'Isi tahun tanam yang valid.';
   if(String(b.populasi??'').trim()!==''&&(!Number.isFinite(Number(b.populasi))||Number(b.populasi)<=0))
     return 'Populasi blok tidak valid.';
   if(String(b.sph??'').trim()!==''&&(!Number.isFinite(Number(b.sph))||Number(b.sph)<=0))
@@ -1777,7 +1781,7 @@ function prep(){migrate();const el=$('prep');el.replaceChildren();
       if(type==='number'){inp.type='number';inp.step='any';inp.min='0';inp.inputMode='decimal'}
       inp.oninput=()=>{if(!guardEdit('mengedit blok')){inp.value=b[k]||'';return}
         b[k]=inp.value;stampEntitas(b);inp.classList.remove('bad');
-        ageVal.textContent=(age(b.tahunTanam)||'—')+' tahun';
+        ageVal.textContent=age(b.tahunTanam)?age(b.tahunTanam)+' tahun':'Tidak diketahui';
         t.textContent='Blok '+(i+1)+(b.blok?' — '+b.blok:'');
         updatePrep();syncCtx();save()};
       l.append(inp);grid.append(l);return inp};
@@ -1785,12 +1789,25 @@ function prep(){migrate();const el=$('prep');el.replaceChildren();
     mk('idBlok','ID blok (AgroCore)','text');
     mk('luasBlokHa','Luas blok (ha)','number');
     mk('tahunTanam','Tahun tanam','text',true);
+    const faseLab=document.createElement('label');faseLab.className='f full';
+    const faseSp=document.createElement('span');
+    faseSp.textContent='Fase bila tahun tanam tidak diketahui (TBM/TM)';
+    const faseSel=document.createElement('select');
+    faseSel.dataset.blockId=b.id;faseSel.dataset.field='fase';
+    [['','— Tahun tanam diketahui —'],['TBM','TBM'],['TM','TM']].forEach(([v,t])=>{
+      const o=document.createElement('option');o.value=v;o.textContent=t;
+      if((b.fase||'')===v)o.selected=true;faseSel.append(o)});
+    faseSel.onchange=()=>{if(!guardEdit('mengedit blok')){faseSel.value=b.fase||'';return}
+      b.fase=faseSel.value;stampEntitas(b);
+      ageVal.textContent=age(b.tahunTanam)?age(b.tahunTanam)+' tahun':'Tidak diketahui';
+      updatePrep();syncCtx();save()};
+    faseLab.append(faseSp,faseSel);grid.append(faseLab);
     mk('populasi','Populasi (pokok)','number');
     mk('sph','SPH (pokok/ha)','number');
     card.append(grid);
     const ab=document.createElement('div');ab.className='agebox';
     const al=document.createElement('span');al.textContent='Umur tanaman (otomatis)';
-    ageVal.textContent=(age(b.tahunTanam)||'—')+' tahun';
+    ageVal.textContent=age(b.tahunTanam)?age(b.tahunTanam)+' tahun':'Tidak diketahui';
     ab.append(al,ageVal);card.append(ab);
     el.append(card);
   });
@@ -1827,7 +1844,7 @@ function updatePrep(){const sel=$('blockSelect');if(!sel)return;
   $('blockInfo').innerHTML='<div class="l">Blok terpilih</div><div class="v"></div>';
   $('blockInfo').querySelector('.v').textContent=(b&&b.blok||'—')+
     ' · Titik berikutnya '+String(nextPoint(b)).padStart(2,'0')+
-    ' · Umur '+(age(b&&b.tahunTanam)||'—')+' tahun';
+    ' · Umur '+(age(b&&b.tahunTanam)?age(b.tahunTanam)+' tahun':'tidak diketahui')+'';
   $('stBlocks').textContent=db.blocks.filter(x=>norm(x.blok)).length;
   $('tileBlok').textContent=db.blocks.filter(x=>norm(x.blok)).length+' blok terdaftar'+
     (b&&b.blok?' · terpilih '+b.blok:'');
@@ -1860,7 +1877,8 @@ function identity(r){const el=$('identity');cleanupPhotoWidgets(el);el.replaceCh
   const g=document.createElement('div');g.className='grid2';g.style.marginBottom='14px';
   for(const f of prepFields){const box=document.createElement('div');box.className='mini';
     const l=document.createElement('div');l.className='l';l.textContent=f[1];
-    const v=document.createElement('div');v.className='v';v.textContent=r[f[0]]||'—';
+    const v=document.createElement('div');v.className='v';
+    v.textContent=r[f[0]]||((f[0]==='tahunTanam'||f[0]==='umurTanaman')?'Tidak diketahui':'—');
     box.append(l,v);g.append(box)}
   if(r.idBlok){const box=document.createElement('div');box.className='mini';
     box.innerHTML='<div class="l">ID blok (AgroCore)</div><div class="v"></div>';
@@ -3770,7 +3788,7 @@ function bersihManajemen(m){
   return o}
 function bersihBlok(b){
   const o=cloneGabung(b)||{};delete o.updatedAt;
-  ['blok','idBlok','luasBlokHa','tahunTanam','populasi','sph']
+  ['blok','idBlok','luasBlokHa','tahunTanam','fase','populasi','sph']
     .forEach(k=>{if(o[k]==null)o[k]='';else o[k]=String(o[k])});
   return o}
 function bersihEvaluasi(ev){
@@ -6067,7 +6085,7 @@ function renderDashboard(){
   $('dashBelum').innerHTML=belum.length?belum.map(b=>{
     const recs=db.records.filter(r=>norm(r.blok)===norm(b.blok));
     return '<div class="kv"><span>Blok '+escSys(b.blok)+(b.idBlok?' ('+escSys(b.idBlok)+')':'')+
-      ' · '+escSys(b.luasBlokHa||'-')+' ha · tanam '+escSys(b.tahunTanam||'-')+'</span><b>'+
+      ' · '+escSys(b.luasBlokHa||'-')+' ha · '+(b.tahunTanam?'tanam '+escSys(b.tahunTanam):escSys(b.fase||'')+' · tahun tanam tidak diketahui')+'</span><b>'+
       (recs.length?recs.length+' titik, belum ada yang selesai':'belum dikunjungi')+'</b></div>'}).join('')
     :'<p class="muted">Semua blok terdaftar sudah punya titik selesai.</p>';
   const tindak=mgmtOpen().slice().sort((x,y)=>
@@ -6369,7 +6387,9 @@ async function importMaster(file){
       blok:String(pickVal(b,['blok','namaBlok','nama','name','kodeBlok'])||'').trim(),
       idBlok:String(pickVal(b,['idBlok','id','kode'])||'').trim(),
       luasBlokHa:String(pickVal(b,['luasBlokHa','luasHa','luas'])||''),
-      tahunTanam:String(pickVal(b,['tahunTanam','thTanam','tahun'])||'')})).filter(b=>b.blok);
+      tahunTanam:String(pickVal(b,['tahunTanam','thTanam','tahun'])||''),
+      fase:['TBM','TM'].includes(String(pickVal(b,['fase','faseManual'])||'').toUpperCase())
+        ?String(pickVal(b,['fase','faseManual'])).toUpperCase():''})).filter(b=>b.blok);
     const ringkas='Ditemukan: '+arr.pelanggan.length+' pelanggan, '+arr.kebun.length+
       ' kebun, '+blokBaru.length+' blok.'+
       '\nPelanggan: '+(pickVal(pel,['nama','perusahaan','name'])||'-')+
@@ -6399,7 +6419,8 @@ async function importMaster(file){
         norm(b.blok)===norm(nb.blok));
       if(ex){ex.blok=nb.blok;if(nb.idBlok)ex.idBlok=nb.idBlok;
         if(nb.luasBlokHa)ex.luasBlokHa=nb.luasBlokHa;
-        if(nb.tahunTanam)ex.tahunTanam=nb.tahunTanam;stampEntitas(ex);update++}
+        if(nb.tahunTanam)ex.tahunTanam=nb.tahunTanam;else if(nb.fase)ex.tahunTanam='';
+        if(nb.fase)ex.fase=nb.fase;stampEntitas(ex);update++}
       else{db.blocks.push(stampEntitas({id:uid(),...nb}));tambah++}});
     db.blocks=db.blocks.filter(b=>norm(b.blok)||db.blocks.length===1);
     if(!db.blocks.some(b=>b.id===db.selected))db.selected=db.blocks[0].id;
@@ -6469,9 +6490,12 @@ function parseIdentitas(v){
     let tahun=idStr(b.tahunTanam);
     if(tahun&&!/^\d{4}(\s*[-/]\s*\d{4})?$/.test(tahun)){
       errors.push(at+'.tahunTanam tidak valid: "'+tahun+'" (isi tahun, mis. 2015).');tahun=''}
+    let fase=idStr(b.fase).toUpperCase();
+    if(fase&&fase!=='TBM'&&fase!=='TM'){
+      errors.push(at+'.fase tidak valid: "'+fase+'" (isi TBM atau TM).');fase=''}
     blok.push({id,nama,
       luasHa:numField(b.luasHa,at+'.luasHa'),
-      tahunTanam:tahun,
+      tahunTanam:tahun,fase,
       populasi:numField(b.populasi,at+'.populasi',true),
       sph:numField(b.sph,at+'.sph',true)})});
   if(errors.length)
@@ -6497,6 +6521,9 @@ function classifyIdentitas(data){
     cmp('Nama blok',ex.blok,nb.nama);
     cmp('Luas',ex.luasBlokHa,nb.luasHa,true);
     cmp('Tahun tanam',ex.tahunTanam,nb.tahunTanam);
+    if(!nb.tahunTanam&&nb.fase&&norm(ex.tahunTanam))
+      changes.push({label:'Tahun tanam',from:idStr(ex.tahunTanam),to:'Tidak diketahui'});
+    cmp('Fase',ex.fase,nb.fase);
     cmp('Populasi',ex.populasi,nb.populasi,true);
     cmp('SPH',ex.sph,nb.sph,true);
     return{incoming:nb,existing:ex,status:changes.length?'berubah':'tetap',changes}})}
@@ -6510,7 +6537,7 @@ function renderIdentitasPreview(data,fileName){
     tetap:'<span class="pill grey">Tetap</span>'};
   const detail=b=>[b.id,
     b.luasHa?fmt(Number(b.luasHa))+' ha':'luas —',
-    b.tahunTanam?'tanam '+b.tahunTanam:'tanam —',
+    b.tahunTanam?'tanam '+b.tahunTanam:((b.fase?b.fase+' · ':'')+'tahun tanam tidak diketahui'),
     b.populasi?'populasi '+fmt(Number(b.populasi)):'populasi —',
     b.sph?'SPH '+fmt(Number(b.sph)):'SPH —'].join(' · ');
   $('identitasPreviewBody').innerHTML=
@@ -6578,13 +6605,15 @@ function applyIdentitas(){
       ex.blok=nb.nama;ex.idBlok=nb.id;stampEntitas(ex);
       if(nb.luasHa)ex.luasBlokHa=nb.luasHa;
       if(nb.tahunTanam)ex.tahunTanam=nb.tahunTanam;
+      else if(nb.fase)ex.tahunTanam='';
+      if(nb.fase)ex.fase=nb.fase;
       if(nb.populasi)ex.populasi=nb.populasi;
       if(nb.sph)ex.sph=nb.sph;
       if(!firstImported)firstImported=ex;
       if(x.status==='berubah')berubah++;else tetap++;
     }else{
       const b=stampEntitas({id:uid(),blok:nb.nama,idBlok:nb.id,luasBlokHa:nb.luasHa,
-        tahunTanam:nb.tahunTanam,populasi:nb.populasi,sph:nb.sph});
+        tahunTanam:nb.tahunTanam,fase:nb.fase||'',populasi:nb.populasi,sph:nb.sph});
       db.blocks.push(b);if(!firstImported)firstImported=b;baru++}});
   if(!db.blocks.length)db.blocks.push({id:uid(),blok:'',idBlok:'',luasBlokHa:'',
     tahunTanam:'',populasi:'',sph:''});
