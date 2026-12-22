@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.1">
+<meta name="app-version" content="1.6.2">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -842,6 +842,8 @@ label.f>span.pwrow{display:flex;gap:8px}
         <div class="flow"><div>Observasi<br>di HP ini</div><span>→</span><div>Export JSON<br>+ ID blok</div><span>→</span><div>Terima Update<br>di AgroCore</div><span>→</span><div>Riwayat blok<br>SPH aman</div></div>
         <div class="stack">
           <button class="exportrow amber" data-gen-eval="kegiatan"><span class="ic">EV</span><span><b>Generate Evaluasi Sementara</b><span>Dokumen A4 langsung: preview, Download PDF &amp; Word</span></span><span class="chev">›</span></button>
+          <button class="exportrow" id="mintaPptBtn"><span class="ic">PPT</span><span><b>📊 Minta PPT ke Nagisa</b><span>Paket data laporan terpilih (Evaluasi Sementara aktif) untuk dibuatkan PPT di Google Slides</span></span><span class="chev">›</span></button>
+          <p class="muted" id="mintaPptStatus" style="margin:0"></p>
           <button class="exportrow" id="json"><span class="ic">{ }</span><span><b>Ekspor JSON</b><span>Siap Terima Update AgroCore: ID pelanggan/kebun/blok, titik, generatif, defisiensi, manajemen/tindak lanjut, relasi foto, garis waktu per blok</span></span><span class="chev">›</span></button>
           <button class="exportrow" id="csv"><span class="ic">CSV</span><span><b>Ekspor CSV</b><span>Baris agronomi dan manajemen dalam satu file spreadsheet</span></span><span class="chev">›</span></button>
           <button class="exportrow" id="copy"><span class="ic">⧉</span><span><b>Salin data untuk ChatGPT</b><span>Salin JSON ke clipboard</span></span><span class="chev">›</span></button>
@@ -1091,7 +1093,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.1</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.2</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1111,7 +1113,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Observasi Sawit</h1>
       <p>Masuk dulu untuk membuka observasi tanaman dan evaluasi manajemen kebun di perangkat ini.</p>
-      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.1</b></span></div>
+      <div class="ctx"><span>Versi <b id="loginVersion">v1.6.2</b></span></div>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1169,8 +1171,8 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.1';
-const APP_BUILD='2026-12-21';
+const APP_VERSION='1.6.2';
+const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
 /* Kategori & subaspek Evaluasi Manajemen Kebun (Prototype V2 03.2). */
@@ -2419,6 +2421,109 @@ function download(name,content,type){
   const a=document.createElement('a');a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1500)}
+/* MINTA-PPT-NAGISA v1 — tombol paket laporan untuk dibuatkan PPT oleh Nagisa.
+   Hanya membaca data cakupan laporan yang sedang aktif (Evaluasi Sementara
+   aktif bila ada, selain itu seluruh kegiatan); tidak mengubah data, foto
+   asli, storage, atau format Evaluasi Sementara yang terkunci. */
+function mintaPptSanitize(s){return String(s||'').replace(/[^A-Za-z0-9]+/g,'-')
+  .replace(/^-+|-+$/g,'')||'Laporan'}
+function mintaPptBlobDataUrl(blob){return new Promise(ok=>{try{
+  const fr=new FileReader();fr.onload=()=>ok(String(fr.result||''));
+  fr.onerror=()=>ok(null);fr.readAsDataURL(blob)}catch(e){ok(null)}})}
+async function mintaPptKeNagisa(btn){
+  const status=$('mintaPptStatus');
+  const setStatus=t=>{if(status)status.textContent=t};
+  const ev=db.evaluasiAktif||null;
+  const scope=ev?ev.cakupan:'kegiatan';
+  const records=evalScopeRecords(scope,ev?ev.blok:'',ev?ev.titikId:'');
+  const mgmt=evalScopeMgmt(scope,ev?ev.blok:'',ev?ev.titikId:'');
+  if(!records.length&&!mgmt.length){
+    const msg='Belum ada data laporan untuk dibuatkan PPT. Isi titik observasi '+
+      'atau evaluasi manajemen dulu, lalu tekan lagi.';
+    setStatus(msg);toast(msg);return}
+  if(btn)btn.disabled=true;
+  try{
+    const full=exportData();
+    const recIds=new Set(records.map(r=>r.id));
+    const mgmtIds=new Set(mgmt.map(m=>m.id));
+    const cakupanLabel=ev?ev.cakupanLabel:'Kegiatan';
+    const tanggal=(ev&&ev.tanggalKegiatan)||db.meta.tanggal||todayStr();
+    const fotoPilihan=ev?evalPhotoList(ev):selectEvalPhotos(records,mgmt);
+    const fotoLampiran=[];
+    for(const f of fotoPilihan){
+      let dataUrl=null;
+      try{const b=await getPhoto(f.storageKey||f.id);
+        if(b)dataUrl=await mintaPptBlobDataUrl(b)}catch(e){}
+      fotoLampiran.push({...f,dataUrl})}
+    const blokNames=new Set(records.map(r=>norm(r.blok)).filter(Boolean));
+    const jumlahFoto=[...records,...mgmt]
+      .reduce((n,r)=>n+(Array.isArray(r.foto)?r.foto.length:0),0);
+    const paket={paket:'minta-ppt-nagisa',versiPaket:1,
+      sistem:'Observasi Sistem',
+      jenisLaporan:'Evaluasi Sementara Observasi — '+cakupanLabel,
+      judul:'Evaluasi Sementara Observasi'+
+        (db.meta.namaKebun?' '+db.meta.namaKebun:'')+
+        ' · '+cakupanLabel+' · '+fmtTanggal(tanggal),
+      periode:fmtTanggal(tanggal),
+      dibuatPada:new Date().toISOString(),
+      templateSlide:['Cover: kebun · blok · tanggal observasi',
+        'Angka kunci sampai BBC','Hasil titik pengamatan 01–10',
+        'Temuan utama & masalah lapangan','Evaluasi sementara',
+        'Rekomendasi manajemen','Lampiran foto GPS berwatermark'],
+      instruksi:'Buatkan PPT yang bagus dari data laporan ini mengikuti '+
+        'templateSlide, upload ke Google Slides, kirim link Slides + '+
+        'file PPTX editable.',
+      data:{
+        cakupan:{jenis:scope,label:cakupanLabel,
+          blok:ev?ev.blok||'':'',titikId:ev?ev.titikId||'':''},
+        identitas:{...db.meta},
+        persiapan:{...db.prep},
+        blokTerdaftar:full.blokTerdaftar.filter(b=>
+          (scope==='kegiatan'||scope==='kebun')
+            ?(norm(b.blok)||norm(b.idBlok))
+            :blokNames.has(norm(b.blok))),
+        hitunganCakupan:{titik:records.length,
+          titikSelesai:records.filter(r=>r.selesai).length,
+          manajemen:mgmt.length,
+          tindakTerbuka:mgmt.filter(m=>m.status!=='Selesai').length,
+          foto:jumlahFoto,fotoLampiran:fotoLampiran.length},
+        evaluasiSementara:ev,
+        observasi:full.observasi.filter(r=>recIds.has(r.idTitik)),
+        manajemen:full.manajemen.filter(m=>mgmtIds.has(m.id)),
+        tindakLanjut:full.tindakLanjut
+          .filter(m=>mgmtIds.has(m.evaluasiId)),
+        fotoLampiran,
+        catatanFoto:'Foto lampiran adalah salinan foto asli bersih dari '+
+          'IndexedDB (maks. 6 foto terpilih laporan) beserta metadata '+
+          'GPS/keterangan; watermark dibuat saat menyusun PPT dari '+
+          'metadata tersebut. Foto asli di perangkat tidak diubah.'}};
+    const nama='MintaPPT_Observasi_'+
+      mintaPptSanitize('Evaluasi-Sementara-'+cakupanLabel)+
+      '_'+todayStr()+'.json';
+    const teks=JSON.stringify(paket,null,2);
+    const pesan='Paket laporan dibuat. Kirim file ini ke Nagisa, nanti '+
+      "PPT-nya dibuatkan di Google Slides.";
+    let terkirim=false;
+    if(typeof File!=='undefined'&&navigator.canShare){
+      const file=new File([teks],nama,{type:'application/json'});
+      if(navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:paket.judul,
+          text:'Paket laporan Observasi Sistem untuk dibuatkan PPT '+
+            'oleh Nagisa.'});
+          terkirim=true}catch(e){terkirim=false}}}
+    if(terkirim){
+      if(typeof logActivity==='function')
+        logActivity('Ekspor Minta PPT ke Nagisa',nama);
+    }else{
+      download(nama,teks,'application/json');
+    }
+    setStatus(pesan);toast(pesan);
+  }catch(e){
+    const msg='Paket laporan gagal dibuat: '+(e&&e.message?e.message:e);
+    setStatus(msg);toast(msg);
+  }finally{if(btn)btn.disabled=false}
+}
+$('mintaPptBtn').onclick=e=>mintaPptKeNagisa(e.currentTarget);
 $('json').onclick=async()=>{
   const masalah=(typeof validasiMenyeluruh==='function')?validasiMenyeluruh():[];
   if(masalah.length&&!await confirmDlg('Validasi menemukan '+masalah.length+' masalah',
