@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.11">
+<meta name="app-version" content="1.6.12">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1085,6 +1085,12 @@ label.f>span.pwrow{display:flex;gap:8px}
         </div>
         <h3 style="margin-top:20px">Pengguna <span class="muted" id="userCount"></span></h3>
         <div id="userList"></div>
+        <h3 style="margin-top:20px">📤📥 Pindah Akun Antar Perangkat</h3>
+        <p class="hint">Akun anggota hanya dikenal perangkat tempat dibuat. Tekan <b>📤 File Akun</b> pada anggota untuk mengekspor file akunnya; di perangkat tujuan tekan <b>📥 Punya file akun? Impor di sini</b> di layar login, lalu login dengan ID dan password yang sama. File akun hanya berisi akun (ID, nama, jabatan, hak, kunci login hash) — <b>data observasi bersama tidak ikut</b> dan impor akun tidak menimpa data bersama di perangkat tujuan. Akun admin bawaan tidak dipindah lewat file. ⚠️ File berisi kunci login — kirim hanya ke pemiliknya, jangan dibagikan publik.</p>
+        <div class="btnrow">
+          <button class="btn soft" id="eksporSemuaAkunBtn">📤 Ekspor Semua File Akun Anggota</button>
+          <button class="btn soft" id="imporAkunAdminBtn">📥 Impor File Akun</button>
+        </div>
       </div>
 
       <div class="card" id="logCard" hidden>
@@ -1108,7 +1114,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.11</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.12</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1127,13 +1133,15 @@ label.f>span.pwrow{display:flex;gap:8px}
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Masuk Observasi Sistem</h1>
-      <p>Observasi Sistem <b id="loginVersion">v1.6.11</b> - observasi agronomi dan evaluasi manajemen kebun</p>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.12</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
       <label class="f"><span>Username</span><input type="text" id="loginUser" name="username" autocomplete="username" autocapitalize="none" placeholder="Username"></label>
       <label class="f"><span>Password</span><span class="pwrow"><input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Password"><button type="button" id="loginTogglePw">Lihat</button></span></label>
       <button type="submit" class="btn" id="loginSubmit">Masuk</button>
+      <button type="button" class="btn soft" id="imporAkunLoginBtn" style="margin-top:10px">📥 Punya file akun? Impor di sini</button>
+      <p class="muted" style="margin-top:8px">Akun dibuat admin di perangkat lain? Impor file akunnya di sini, lalu login dengan ID dan password yang sama. File akun hanya membawa akun — data observasi bersama tidak ikut dan tidak tertimpa.</p>
     </form>
   </div>
 </div>
@@ -1197,7 +1205,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.11';
+const APP_VERSION='1.6.12';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -7821,6 +7829,11 @@ function renderUserList(){
       $('ufCancel').hidden=false;
       $('userFormTitle').scrollIntoView({behavior:'smooth',block:'center'})};
     tools.append(edit);
+    if(!u.utama){
+      const eks=document.createElement('button');eks.className='smallbtn';
+      eks.textContent='📤 File Akun';
+      eks.onclick=()=>eksporFileAkunObs(u.username);
+      tools.append(eks)}
     if(!u.utama&&!sendiri){
       const tog=document.createElement('button');tog.className='smallbtn';
       tog.textContent=u.aktif!==false?'Nonaktifkan':'Aktifkan';
@@ -7970,6 +7983,182 @@ $('logClearBtn').onclick=async()=>{
   addLog('Sistem','Log aktivitas dihapus',n+' catatan log sebelumnya dihapus dari perangkat ini.');
   toast('Log aktivitas dihapus ('+n+' catatan). Jejak penghapusan tercatat sebagai log baru.');
   renderAkun()};
+/* ---------- pindah akun antar perangkat lewat file (v1.6.12) ----------
+   Pola Daily Activities v1.5.22 disesuaikan sistem TIM: file akun SAJA
+   (ID, nama, panggilan, jabatan label, hak, aktif, warna, salt+passHash
+   — TIDAK PERNAH password asli). Data observasi bersama TIDAK ikut dan
+   impor akun tidak menyentuh db sama sekali. Admin mengekspor dari
+   Kelola Pengguna; impor dari layar login (belum login) atau admin.
+   Akun sudah ada -> pratinjau + Perbarui/Batal, tanpa dobel.
+   Akun admin bawaan ditolak ekspor/impor. File berisi kunci login:
+   hanya untuk pemiliknya. */
+const FORMAT_FILE_AKUN_OBS='observasi-sistem-akun';
+function paketAkunObs(u){
+  return {username:u.username,nama:u.nama,
+    panggilan:u.panggilan||String(u.nama||'').split(/\s+/).slice(0,2).join(' '),
+    jabatan:u.jabatan,akses:u.akses==='lihat'?'lihat':'edit',
+    aktif:u.aktif!==false,warna:u.warna||'#1d5c3d',
+    salt:String(u.salt||''),passHash:String(u.passHash||'')}}
+function buatPaketFileAkunObs(users){
+  return {format:FORMAT_FILE_AKUN_OBS,versiFormat:1,sistem:'Observasi Sistem',
+    appVersion:APP_VERSION,dieksporPada:new Date().toISOString(),
+    catatan:'File akun Observasi Sistem: berisi kunci login akun anggota. '+
+      'Simpan dan kirim hanya ke pemiliknya, jangan dibagikan publik. '+
+      'Data observasi bersama tidak ikut file ini.',
+    akun:users.map(paketAkunObs)}}
+async function eksporFileAkunObs(username){
+  if(!guardAdmin('mengekspor file akun'))return;
+  let users;
+  if(username){
+    const u=userByUsername(username);
+    if(!u){toast('Akun tidak ditemukan.');return}
+    if(u.username==='admin'||u.utama){
+      toast('🔒 Akun admin bawaan tidak dipindah lewat file. Yang dipindah akun anggota.');return}
+    users=[u];
+  }else{
+    users=authStore.users.filter(x=>x.username!=='admin'&&!x.utama);
+    if(!users.length){toast('Belum ada akun anggota untuk diekspor. Tambah ID dulu.');return}
+  }
+  const daftar=users.map(x=>'• @'+x.username+' — '+x.nama+
+    ' ('+x.jabatan+') · hak '+labelAkses(x)).join('\n');
+  if(!await confirmDlg('📤 Ekspor File Akun',
+    'File ini dipakai memindahkan akun ke perangkat lain (mis. HP): di perangkat '+
+    'tujuan tekan 📥 Punya file akun? Impor di sini di layar login, lalu login '+
+    'dengan ID dan password yang sama.\n\n'+daftar+
+    '\n\n⚠️ File ini berisi kunci login akun. Simpan dan kirim hanya ke '+
+    'pemiliknya, jangan dibagikan publik. Isinya ID, nama, jabatan, hak, dan '+
+    'kunci login hash (bukan password asli). Data observasi bersama tidak ikut.',
+    '⬇️ Unduh File Akun'))return;
+  if(!guardAdmin('mengekspor file akun'))return;
+  const paket=buatPaketFileAkunObs(users);
+  const namaFile=(users.length===1
+    ?'akun-observasi-sistem-'+users[0].username
+    :'semua-akun-observasi-sistem')+'-'+todayStr()+'.json';
+  download(namaFile,JSON.stringify(paket,null,2),'application/json;charset=utf-8');
+  addLog('Pengguna','File akun diekspor',
+    users.length+' akun anggota diekspor ke file akun ('+
+    users.map(x=>'@'+x.username).join(', ')+'). Data observasi bersama tidak ikut.');
+  toast('📤 File akun diunduh: '+namaFile)}
+function validasiPaketFileAkunObs(paket){
+  if(!paket||typeof paket!=='object'||paket.format!==FORMAT_FILE_AKUN_OBS||
+     !Array.isArray(paket.akun)||!paket.akun.length||paket.akun.length>50)
+    return {error:'File itu bukan file akun Observasi Sistem. Pilih file akun '+
+      'hasil Ekspor File Akun dari Kelola Pengguna Observasi Sistem.'};
+  const siap=[],ditolak=[],terlihat=new Set();
+  paket.akun.forEach(a=>{
+    if(!a||typeof a!=='object'){
+      ditolak.push({username:'?',alasan:'isi akun tidak terbaca'});return}
+    const username=String(a.username||'').trim().toLowerCase();
+    if(username==='admin'){
+      ditolak.push({username:'admin',
+        alasan:'akun admin bawaan tidak dipindah lewat file'});return}
+    if(!/^[a-z0-9._-]{3,30}$/.test(username)){
+      ditolak.push({username:username||'?',alasan:'ID pengguna tidak valid'});return}
+    if(terlihat.has(username)){
+      ditolak.push({username,alasan:'ID dobel di dalam file'});return}
+    terlihat.add(username);
+    const nama=String(a.nama||'').trim().slice(0,80);
+    const salt=String(a.salt||''),passHash=String(a.passHash||'');
+    if(!nama||!salt||!/^[0-9a-f]{64}$/i.test(passHash)){
+      ditolak.push({username,alasan:'nama atau kunci password kosong/tidak valid'});return}
+    /* jabatan label saja: hanya pilihan sistem ini, 'Admin' khusus admin utama */
+    let jabatan=String(a.jabatan||'').trim();
+    if(!JABATAN_OPTS.includes(jabatan)||jabatan==='Admin')jabatan='Agronomis';
+    siap.push({username,nama,
+      panggilan:String(a.panggilan||'').trim().slice(0,40)||
+        nama.split(/\s+/).slice(0,2).join(' '),
+      jabatan,akses:a.akses==='lihat'?'lihat':'edit',
+      aktif:a.aktif!==false,
+      warna:/^#[0-9a-f]{6}$/i.test(String(a.warna||''))?String(a.warna):'#1d5c3d',
+      salt,passHash})});
+  return {siap,ditolak}}
+function bolehImporAkunObs(){
+  /* Dari layar login (belum ada sesi) boleh — perangkat tujuan masih
+     kosong. Bila sudah login, hanya admin; Lihat saja tidak bisa. */
+  return !currentUser()||isAdmin()}
+function pilihFileAkunObs(){
+  if(!bolehImporAkunObs()){
+    toast('🔒 Impor file akun hanya dari layar login atau oleh admin di Kelola Pengguna.');return}
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.json,application/json';
+  inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.addEventListener('change',()=>{
+    const file=inp.files&&inp.files[0];
+    inp.remove();
+    if(!file)return;
+    if(file.size>5*1024*1024){toast('⚠️ File terlalu besar (maks 5 MB).');return}
+    file.text().then(teks=>{
+      let paket;
+      try{paket=JSON.parse(teks)}
+      catch(e){toast('⚠️ File tidak bisa dibaca. Pilih file akun Observasi Sistem (.json).');return}
+      pratinjauImporAkunObs(paket,file.name||'file akun');
+    }).catch(()=>toast('⚠️ File tidak bisa dibaca. Coba pilih lagi file akunnya.'))});
+  inp.click()}
+async function pratinjauImporAkunObs(paket,sumber){
+  if(!bolehImporAkunObs()){
+    toast('🔒 Impor file akun hanya dari layar login atau oleh admin di Kelola Pengguna.');return}
+  const hasil=validasiPaketFileAkunObs(paket);
+  if(hasil.error){toast('⚠️ '+hasil.error);return}
+  const siap=hasil.siap,ditolak=hasil.ditolak;
+  if(!siap.length){
+    toast('⚠️ Tidak ada akun yang bisa diimpor dari file itu'+
+      (ditolak.length?': '+ditolak.map(d=>'@'+d.username+' ('+d.alasan+')').join(', '):'')+'.');
+    return}
+  const adaKonflik=siap.some(a=>!!userByUsername(a.username));
+  const baris=siap.map(a=>{
+    const lama=userByUsername(a.username);
+    return '• @'+a.username+' — '+a.nama+' · '+a.jabatan+' · hak '+
+      (a.akses==='lihat'?'Lihat saja':'Bisa isi & edit')+
+      (a.aktif?'':' · nonaktif')+' — '+
+      (lama?'SUDAH ADA di perangkat ini ('+lama.nama+'): akun diperbarui mengikuti file '+
+        '(password, nama, jabatan, hak diganti dari file), tanpa dobel'
+        :'akun baru')}).join('\n');
+  const barisDitolak=ditolak.length
+    ?'\n\nTidak diimpor: '+ditolak.map(d=>'@'+d.username+' ('+d.alasan+')').join(', ')+'.':'';
+  if(!await confirmDlg('📥 Impor File Akun',
+    'Dari '+sumber+'. Periksa akun yang akan masuk ke perangkat ini:\n\n'+
+    baris+barisDitolak+
+    '\n\nSesudah diimpor, login dengan ID dan password yang sama seperti di '+
+    'perangkat asal. Data observasi bersama di perangkat ini tidak ikut '+
+    'file akun dan tidak tertimpa.',
+    adaKonflik?'📥 Impor / Perbarui Akun':'📥 Impor Akun'))return;
+  terapkanImporAkunObs(siap)}
+function terapkanImporAkunObs(siap){
+  if(!bolehImporAkunObs()){
+    toast('🔒 Impor file akun hanya dari layar login atau oleh admin di Kelola Pengguna.');return}
+  let baru=0,diperbarui=0;
+  siap.forEach(a=>{
+    const lama=userByUsername(a.username);
+    if(lama){
+      lama.nama=a.nama;lama.panggilan=a.panggilan;lama.jabatan=a.jabatan;
+      lama.akses=a.akses;lama.aktif=a.aktif;lama.utama=false;
+      lama.warna=a.warna;lama.salt=a.salt;lama.passHash=a.passHash;
+      delete lama.password;
+      diperbarui++;
+    }else{
+      authStore.users.push({username:a.username,nama:a.nama,
+        panggilan:a.panggilan,jabatan:a.jabatan,akses:a.akses,
+        aktif:a.aktif,utama:false,warna:a.warna,
+        salt:a.salt,passHash:a.passHash});
+      baru++}});
+  saveAuth();
+  const pelaku=currentUser();
+  addLog('Pengguna','File akun diimpor',
+    siap.length+' akun dari file akun ('+
+    siap.map(a=>'@'+a.username).join(', ')+'): '+baru+' baru, '+
+    diperbarui+' diperbarui. Data observasi bersama tidak ikut/tidak tertimpa.',
+    pelaku?{}:{username:'-',nama:'Layar login',jabatan:'-'});
+  toast('✅ Akun masuk: '+baru+' baru'+
+    (diperbarui?', '+diperbarui+' diperbarui':'')+
+    '. Login dengan ID dan password yang sama.');
+  if(!pelaku){
+    $('loginUser').value=siap[0].username;
+    $('loginPass').focus();
+  }else renderAkun()}
+$('imporAkunLoginBtn').onclick=pilihFileAkunObs;
+$('imporAkunAdminBtn').onclick=pilihFileAkunObs;
+$('eksporSemuaAkunBtn').onclick=()=>eksporFileAkunObs(null);
 /* login / keluar */
 $('loginTogglePw').onclick=()=>{
   const p=$('loginPass');
