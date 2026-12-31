@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.13">
+<meta name="app-version" content="1.6.14">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -161,7 +161,7 @@ td input{width:100%;min-width:64px;padding:10px 8px;border:1.5px solid var(--sag
 .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 1px;border-radius:14px;color:var(--muted);font-size:11.5px;font-weight:800;min-height:56px}
 .bottomnav button svg{width:23px;height:23px}
 .bottomnav button.on{background:var(--sage-bg);color:var(--green)}
-.overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:grid;place-items:center;padding:20px;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:grid;place-items:center;padding:20px;z-index:80}
 .dialog{background:#fff;border-radius:22px;padding:22px;max-width:460px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:86dvh;overflow:auto}
 .dialog.gabung{max-width:560px}
 .gabungsum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -207,7 +207,7 @@ td input{width:100%;min-width:64px;padding:10px 8px;border:1.5px solid var(--sag
 .exportrow .chev{margin-left:auto;color:var(--sage);font-size:20px;font-weight:800}
 .ctxline{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .ctxline span{background:var(--sage-bg);border:1px solid var(--sage-line);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--green)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--green);color:#f6f0e0;font-weight:700;padding:13px 20px;border-radius:14px;box-shadow:0 14px 34px rgba(20,67,44,.35);z-index:60;max-width:min(92vw,560px);text-align:center;line-height:1.5}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--green);color:#f6f0e0;font-weight:700;padding:13px 20px;border-radius:14px;box-shadow:0 14px 34px rgba(20,67,44,.35);z-index:90;max-width:min(92vw,560px);text-align:center;line-height:1.5}
 .photowidget{border:1.5px dashed var(--sage-line);border-radius:16px;padding:12px;background:#fffdf6;margin:0 0 14px}
 .photowidget.compact{margin:0;border-style:solid;background:var(--sage-bg)}
 .pw-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -386,6 +386,10 @@ body.locked{overflow:hidden}
 .logincard{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
 .loginerr{background:var(--red-bg);color:var(--red);border:1.5px solid #f0c9c0;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.55;margin-bottom:14px}
 .loginerr:empty{display:none}
+.updatetoolbar{display:inline-flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+body.locked .updatetoolbar{display:none!important}
+.ctxchip.updatebtn{background:var(--amber);color:#3d2a05;border-color:rgba(246,240,224,.5);font-weight:800}
+.ctxchip.updatebtn.soft2{background:rgba(246,240,224,.92);color:var(--green)}
 .aksesbanner{max-width:1180px;margin:12px auto 0;padding:12px 16px;border-radius:14px;background:#fdf3d7;border:1.5px solid #e8cf8a;color:#6b4e08;font-weight:700;font-size:14px;line-height:1.55}
 input:disabled,select:disabled,textarea:disabled{opacity:.65}
 label.f>span.pwrow{display:flex;gap:8px}
@@ -478,6 +482,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <span><b id="ctxKebun">belum diisi</b></span>
       <span id="storage">Tersimpan otomatis di perangkat.</span>
       <button type="button" class="ctxchip" id="userChip">Info Login</button>
+      <span class="updatetoolbar"><button type="button" class="ctxchip updatebtn" id="ambilUpdateBtn">Ambil Update</button><button type="button" class="ctxchip updatebtn soft2" id="updateSistemBtn">Update Sistem</button></span>
     </div>
   </header>
   <main>
@@ -1113,7 +1118,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.13</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.14</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1132,13 +1137,15 @@ label.f>span.pwrow{display:flex;gap:8px}
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Masuk Observasi Sistem</h1>
-      <p>Observasi Sistem <b id="loginVersion">v1.6.13</b> - observasi agronomi dan evaluasi manajemen kebun</p>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.14</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
       <label class="f"><span>Username</span><input type="text" id="loginUser" name="username" autocomplete="username" autocapitalize="none" placeholder="Username"></label>
       <label class="f"><span>Password</span><span class="pwrow"><input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Password"><button type="button" id="loginTogglePw">Lihat</button></span></label>
       <button type="submit" class="btn" id="loginSubmit">Masuk</button>
+      <button type="button" class="btn amber" id="loginUpdateSistemBtn" style="margin-top:10px">Update Sistem</button>
+      <p class="muted" style="margin-top:8px">Punya file <b>Ambil Update</b> dari perangkat lain? Tekan <b>Update Sistem</b>, pilih file JSON-nya, periksa pratinjau akun + data, lalu Gabungkan Data. Sesudah itu login dengan akun dari file. File lama (cadangan JSON / file akun) juga bisa dipilih di sini.</p>
       <button type="button" class="btn soft" id="imporAkunLoginBtn" style="margin-top:10px">📥 Punya file akun? Impor di sini</button>
       <p class="muted" style="margin-top:8px">Akun dibuat admin di perangkat lain? Impor file akunnya di sini, lalu login dengan ID dan password yang sama. File akun hanya membawa akun — data observasi bersama tidak ikut dan tidak tertimpa.</p>
     </form>
@@ -1204,7 +1211,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.13';
+const APP_VERSION='1.6.14';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -1388,7 +1395,7 @@ function save(){
      Lihat saja (atau belum login) ditolak di sini sebagai pengaman pusat;
      simpan sistem internal (suppressChangeStamp: stempel ekspor/uji)
      ditolak diam-diam tanpa toast agar ekspor/laporan tetap jalan. */
-  if(typeof canEdit==='function'&&!canEdit()){
+  if(!window.__updateSistemApply&&typeof canEdit==='function'&&!canEdit()){
     if(currentUser()&&!suppressChangeStamp){
       const st=$('storage');
       if(st)st.textContent='Mode Lihat saja — perubahan tidak disimpan.';
@@ -1669,6 +1676,10 @@ function applyAksesUI(){
     }else if(banner)banner.hidden=true;
     const kelola=document.getElementById('kelolaCard');
     if(kelola)kelola.hidden=!isAdmin();
+    const ambilBtn=document.getElementById('ambilUpdateBtn');
+    if(ambilBtn)ambilBtn.hidden=!isAdmin();
+    const updBtn=document.getElementById('updateSistemBtn');
+    if(updBtn)updBtn.hidden=!(isAdmin()||akses==='edit');
     applyLogVisibility();
     /* input: lihat saja hanya cari/filter/pilih tampilan + login + verifikasi */
     document.querySelectorAll('input,select,textarea').forEach(el=>{
@@ -8249,6 +8260,335 @@ window.addEventListener('hashchange',handleLogHash);
 applyAuthGate();
 renderLoginSummary();
 if(currentUser()){renderAkun();handleLogHash()}
+</script>
+
+<script>
+'use strict';
+/* ---------- Ambil Update + Update Sistem (v1.6.14) ----------
+   Satu JSON jenis "update-akun-data": SEMUA akun (termasuk admin,
+   kredensial hash cara File Akun lama: salt+passHash, bukan kata
+   sandi mentah) + semua data bersama (format exportData lama) +
+   gudang berkas foto (dataUrl per foto, seperti isi Backup ZIP).
+   Ambil Update hanya admin. Update Sistem dari layar login atau
+   sesudah login (edit/admin; Lihat saja tidak bisa): pratinjau
+   akun+data dulu, lalu Gabungkan Data / Timpa Semua / Batal.
+   Gabung akun per username tanpa dobel, akun lokal yang tidak ada
+   di file tidak dihapus; data gabung per ID cara Terima Update
+   lama. File lama (cadangan JSON, file akun) tetap diterima;
+   file sistem lain ditolak. */
+const FORMAT_UPDATE_OBS='update-akun-data';
+function akunUpdateObs(u){
+  const a=paketAkunObs(u);
+  a.akses=u.username==='admin'?'edit':a.akses;
+  a.aktif=u.username==='admin'?true:a.aktif;
+  a.utama=u.username==='admin';
+  return a}
+async function checksumUpdateObs(core){
+  const s=JSON.stringify(core);
+  const h=await sha256Hex(s);
+  return h||sha256SyncHex(new TextEncoder().encode(s))}
+async function ambilUpdateObs(){
+  if(!guardAdmin('mengambil update berisi semua akun + data'))return;
+  if(photoBusy){toast('Tunggu pemrosesan foto selesai.');return}
+  const daftar=authStore.users.map(x=>'• @'+x.username+' — '+x.nama+
+    ' · hak '+labelAkses(x)).join('\n');
+  if(!await confirmDlg('Ambil Update — semua akun + data',
+    'Satu file JSON berisi SEMUA akun di perangkat ini:\n'+daftar+
+    '\n\nplus semua data observasi bersama dan foto gudang berkas. '+
+    'Di perangkat tujuan tekan Update Sistem di layar login, pilih '+
+    'file ini, periksa pratinjau, lalu Gabungkan Data.\n\n'+
+    '⚠️ File ini berisi akun (kunci login hash, bukan kata sandi '+
+    'mentah) dan seluruh data. Simpan pribadi, kirim hanya ke '+
+    'perangkat/orang yang memang berhak, jangan dibagikan publik.',
+    'Unduh Ambil Update'))return;
+  if(!guardAdmin('mengambil update berisi semua akun + data'))return;
+  try{
+    const data=exportData();
+    const gudangBerkas=[];let fotoTidakIkut=0;
+    const terlihat=new Set();
+    for(const foto of allPhotos()){
+      if(!foto||!foto.id||terlihat.has(String(foto.id)))continue;
+      terlihat.add(String(foto.id));
+      let dataUrl=null;
+      try{const b=await getPhoto(foto.storageKey||foto.id);
+        if(b)dataUrl=await mintaPptBlobDataUrl(b)}catch(e){}
+      if(dataUrl)gudangBerkas.push({id:String(foto.id),dataUrl});
+      else fotoTidakIkut++}
+    const akun=authStore.users.map(akunUpdateObs);
+    const core={akun,data,gudangBerkas};
+    const paket={app:'observasi-sistem',jenis:FORMAT_UPDATE_OBS,
+      format:FORMAT_UPDATE_OBS,versiFormat:1,sistem:'Observasi Sistem',
+      appVersion:APP_VERSION,dieksporPada:new Date().toISOString(),
+      catatan:'File Ambil Update Observasi Sistem: berisi semua akun '+
+        '(kunci login hash) dan seluruh data. Simpan pribadi, jangan '+
+        'dibagikan publik.',
+      akun,data,gudangBerkas,fotoTidakIkut,
+      checksum:await checksumUpdateObs(core)};
+    const namaFile='Observasi-Sistem_Ambil-Update_'+todayStr()+'.json';
+    download(namaFile,JSON.stringify(paket,null,2),
+      'application/json;charset=utf-8');
+    addLog('Backup','Ambil Update diunduh',
+      akun.length+' akun + '+(data.observasi||[]).length+' titik + '+
+      (data.manajemen||[]).length+' evaluasi manajemen + '+
+      gudangBerkas.length+' foto gudang berkas ke '+namaFile+
+      (fotoTidakIkut?' ('+fotoTidakIkut+' foto tidak ikut, berkas '+
+        'tidak ditemukan di gudang)':'')+'.');
+    toast('Ambil Update diunduh: '+namaFile+' — simpan pribadi.'+
+      (fotoTidakIkut?' '+fotoTidakIkut+' foto tidak ikut.':''));
+  }catch(e){toast('Ambil Update gagal: '+(e&&e.message?e.message:e))}}
+function validasiAkunUpdateObs(daftar){
+  if(!Array.isArray(daftar)||!daftar.length||daftar.length>50)
+    return{error:'Daftar akun di file kosong/tidak valid.'};
+  const siap=[],ditolak=[],terlihat=new Set();
+  daftar.forEach(a=>{
+    if(!a||typeof a!=='object'){
+      ditolak.push({username:'?',alasan:'isi akun tidak terbaca'});return}
+    const username=String(a.username||'').trim().toLowerCase();
+    if(username!=='admin'&&!/^[a-z0-9._-]{3,30}$/.test(username)){
+      ditolak.push({username:username||'?',alasan:'ID pengguna tidak valid'});return}
+    if(terlihat.has(username)){
+      ditolak.push({username,alasan:'ID dobel di dalam file'});return}
+    terlihat.add(username);
+    const nama=String(a.nama||'').trim().slice(0,80);
+    const salt=String(a.salt||''),passHash=String(a.passHash||'');
+    if(!nama||!salt||!/^[0-9a-f]{64}$/i.test(passHash)){
+      ditolak.push({username,alasan:'nama atau kunci password kosong/tidak valid'});return}
+    let jabatan=String(a.jabatan||'').trim();
+    if(username==='admin')jabatan='Admin';
+    else if(!JABATAN_OPTS.includes(jabatan)||jabatan==='Admin')
+      jabatan='Agronomis';
+    siap.push({username,nama,
+      panggilan:String(a.panggilan||'').trim().slice(0,40)||
+        nama.split(/\s+/).slice(0,2).join(' '),
+      jabatan,akses:username==='admin'?'edit':
+        (a.akses==='lihat'?'lihat':'edit'),
+      aktif:username==='admin'?true:a.aktif!==false,
+      utama:username==='admin',
+      warna:/^#[0-9a-f]{6}$/i.test(String(a.warna||''))?String(a.warna):'#1d5c3d',
+      salt,passHash})});
+  if(!siap.some(a=>a.username==='admin'))
+    return{error:'File Ambil Update tidak memuat akun admin. '+
+      'Buat lagi file-nya lewat Ambil Update oleh admin.'};
+  return{siap,ditolak}}
+function terapkanAkunUpdateObs(siap,timpa){
+  let baru=0,diperbarui=0;
+  if(timpa){
+    authStore.users=siap.map(a=>({...a}));
+    baru=siap.length;
+  }else{
+    siap.forEach(a=>{
+      const lama=userByUsername(a.username);
+      if(lama){
+        Object.assign(lama,{nama:a.nama,panggilan:a.panggilan,
+          jabatan:a.jabatan,akses:a.akses,aktif:a.aktif,
+          utama:a.utama,warna:a.warna,salt:a.salt,passHash:a.passHash});
+        delete lama.password;diperbarui++;
+      }else{authStore.users.push({...a});baru++}})}
+  if(authStore.session&&!userByUsername(authStore.session.username))
+    authStore.session=null;
+  saveAuth();
+  return{baru,diperbarui}}
+function ringkasanAkunUpdateObs(siap){
+  let baru=0,diperbarui=0,tetap=0;
+  siap.forEach(a=>{
+    const lama=userByUsername(a.username);
+    if(!lama)baru++;
+    else if(lama.nama!==a.nama||lama.jabatan!==a.jabatan||
+      lama.akses!==a.akses||(lama.aktif!==false)!==a.aktif||
+      lama.salt!==a.salt||lama.passHash!==a.passHash)diperbarui++;
+    else tetap++});
+  const diFile=new Set(siap.map(a=>a.username));
+  const lokalSaja=authStore.users.filter(u=>!diFile.has(u.username))
+    .map(u=>'@'+u.username);
+  return{baru,diperbarui,tetap,lokalSaja}}
+async function terapkanDataUpdateObs(v,gudangBerkas,pilihan,dipilih,rencana){
+  window.__updateSistemApply=true;
+  try{
+    if(pilihan==='gabung'){
+      if(typeof createSnapshot==='function')
+        createSnapshot('Otomatis sebelum Update Sistem (gabung)');
+      const hasil=await terapkanGabung(rencana,dipilih);
+      segarkanSesudahGabung();
+      return hasil}
+    /* Timpa Semua: data diganti isi file beserta foto gudang berkas */
+    const fotoBlob=new Map();
+    (gudangBerkas||[]).forEach(g=>{
+      const conv=inlineFotoKeBlob({dataUrl:g.dataUrl});
+      if(conv)fotoBlob.set(String(g.id),conv.blob)});
+    const inserted=[];
+    try{
+      const records=(v.observasi||[]).map(r0=>{
+        const r=cloneGabung(r0);
+        ['idTitik','idPelanggan','idKebun','namaKebun','titikInfo',
+         'generatif','defisiensi','jumlahFoto','janjangPerPokok','bbc',
+         'bakalPerPokok'].forEach(k=>delete r[k]);
+        if(!r.id)r.id=uid();
+        r.foto=(Array.isArray(r.foto)?r.foto:[])
+          .filter(p=>p&&fotoBlob.has(String(p.id)));
+        return r});
+      const manajemen=(Array.isArray(v.manajemen)?v.manajemen:[])
+        .map(m0=>{
+          const m=cloneGabung(m0);
+          ['idPelanggan','idKebun','penilaianRingkasan','terbuka',
+           'jumlahFoto'].forEach(k=>delete m[k]);
+          if(!m.id)m.id=uid();
+          m.foto=(Array.isArray(m.foto)?m.foto:[])
+            .filter(p=>p&&fotoBlob.has(String(p.id)));
+          return m});
+      for(const r of[...records,...manajemen])
+        for(const foto of r.foto){
+          const b=fotoBlob.get(String(foto.id));
+          foto.storageKey=uid();foto.bytes=b.size;
+          await putPhoto(foto.storageKey,b);
+          inserted.push(foto.storageKey)}
+      const old=db,tgl=v.tanggal||(v.identitas||{}).tanggal||todayStr();
+      db={meta:{...(v.identitas||{}),tanggal:tgl},
+        prep:{...(v.persiapan||{})},log:[],exportQueue:old.exportQueue||[],
+        system:old.system||{},
+        blocks:Array.isArray(v.blokTerdaftar)?cloneGabung(v.blokTerdaftar):undefined,
+        selected:v.blokAktif,records,manajemen,
+        evaluasiSementara:Array.isArray(v.evaluasiSementara)?v.evaluasiSementara:[],
+        evaluasiAktif:v.evaluasiAktif||null,
+        tombstones:Array.isArray(v.tombstones)?v.tombstones:[],
+        ujiPerangkat:v.ujiPerangkat||old.ujiPerangkat||{}};
+      migrate();db.records.forEach(ensurePhotoFields);
+      (db.manajemen||[]).forEach(ensurePhotoFields);
+      if(!save()){db=old;throw Error('Penyimpanan metadata gagal')}
+      const dirujuk=new Set(allPhotos().map(x=>x.storageKey||x.id));
+      for(const r of[...(old.records||[]),...(old.manajemen||[])])
+        for(const foto of r.foto||[]){
+          const k=foto.storageKey||foto.id;
+          if(k&&!dirujuk.has(k))try{await delPhoto(k)}catch(e){}}
+      segarkanSesudahGabung();
+      return{tambah:records.length+manajemen.length,perbarui:0,hapus:0};
+    }catch(e){
+      for(const k of inserted)try{await delPhoto(k)}catch(_){}
+      throw e}
+  }finally{window.__updateSistemApply=false}}
+async function pratinjauUpdateSistemObs(paket,sumber){
+  const v=paket.data;
+  if(!v||typeof v!=='object'||!Array.isArray(v.observasi)||!v.identitas||
+     v.observasi.some(r=>!r||typeof r!=='object')){
+    toast('⚠️ Data di file Ambil Update tidak valid.');return}
+  const hasilAkun=validasiAkunUpdateObs(paket.akun);
+  if(hasilAkun.error){toast('⚠️ '+hasilAkun.error);return}
+  const gudangBerkas=Array.isArray(paket.gudangBerkas)?paket.gudangBerkas:[];
+  if(gudangBerkas.some(g=>!g||!g.id||
+     !/^data:image\/(jpeg|png|gif|webp);base64,/.test(String(g.dataUrl||'')))){
+    toast('⚠️ Gudang berkas di file tidak valid.');return}
+  const core={akun:paket.akun,data:paket.data,gudangBerkas:paket.gudangBerkas};
+  if(paket.checksum){
+    const cs=await checksumUpdateObs(core);
+    if(cs!==paket.checksum){
+      toast('⚠️ Checksum tidak cocok — file rusak/berubah, Update Sistem dibatalkan.');
+      return}}
+  const fotoBlob=new Map();
+  gudangBerkas.forEach(g=>{
+    const conv=inlineFotoKeBlob({dataUrl:g.dataUrl});
+    if(conv)fotoBlob.set(String(g.id),conv.blob)});
+  const rencana=buatRencanaGabung(normalisasiGabung(
+    gudangBerkas.length?'zip':'json',v,{fotoBlob}));
+  const ra=ringkasanAkunUpdateObs(hasilAkun.siap);
+  const catatan='Akun dari file: '+hasilAkun.siap.length+' akun ('+
+    hasilAkun.siap.map(a=>'@'+a.username).join(', ')+') — '+
+    ra.baru+' akun baru ditambahkan, '+ra.diperbarui+' akun diperbarui, '+
+    ra.tetap+' akun tetap sama'+
+    (ra.lokalSaja.length?'; akun cuma di perangkat ini ('+
+      ra.lokalSaja.join(', ')+') tetap, tidak dihapus pada Gabungkan Data':'')+
+    (hasilAkun.ditolak.length?'; tidak diimpor: '+
+      hasilAkun.ditolak.map(d=>'@'+d.username+' ('+d.alasan+')').join(', '):'')+
+    '. Data file: '+v.observasi.length+' titik, '+
+    (Array.isArray(v.manajemen)?v.manajemen.length:0)+
+    ' evaluasi manajemen, '+gudangBerkas.length+' foto gudang berkas'+
+    (paket.fotoTidakIkut?' ('+paket.fotoTidakIkut+' foto tidak ikut file)':'')+
+    '. Checksum '+(paket.checksum?'cocok':'tidak ada di file')+
+    '. ⚠️ Timpa Semua mengganti SEMUA akun dan data di perangkat ini '+
+    'dengan isi file (akun/data yang tidak ada di file ikut terhapus).';
+  const jawab=await dialogGabung(
+    'Update Sistem — pratinjau akun + data',rencana,catatan);
+  if(!jawab.pilihan)return;
+  try{
+    const hasil=await terapkanDataUpdateObs(
+      v,gudangBerkas,jawab.pilihan,jawab.dipilih,rencana);
+    const hasilAkunTerap=terapkanAkunUpdateObs(
+      hasilAkun.siap,jawab.pilihan==='timpa');
+    const pelaku=currentUser();
+    addLog('Backup','Update Sistem diterapkan',
+      (jawab.pilihan==='timpa'?'Timpa Semua':'Gabungkan Data')+' dari '+
+      sumber+': akun '+hasilAkunTerap.baru+' baru/'+
+      hasilAkunTerap.diperbarui+' diperbarui; data +'+hasil.tambah+
+      ' baru, '+hasil.perbarui+' diperbarui, '+hasil.hapus+' dihapus.',
+      pelaku?{}:{username:'-',nama:'Layar login',jabatan:'-'});
+    applyAuthGate();
+    if(currentUser()){renderAkun();showScreen('beranda')}
+    else{
+      const pertama=hasilAkun.siap.find(a=>a.username!=='admin')||
+        hasilAkun.siap[0];
+      if(pertama)$('loginUser').value=pertama.username;
+      $('loginPass').focus()}
+    toast('✅ Update Sistem selesai ('+
+      (jawab.pilihan==='timpa'?'Timpa Semua':'Gabungkan Data')+
+      '): '+hasilAkun.siap.length+' akun, data +'+hasil.tambah+
+      ' baru, '+hasil.perbarui+' diperbarui, '+hasil.hapus+' dihapus.'+
+      (currentUser()?'':' Login dengan akun dari file.'));
+  }catch(e){toast('Update Sistem gagal: '+(e&&e.message?e.message:e))}}
+async function pratinjauDataLamaObs(v,sumber){
+  const fotoBlob=new Map();
+  const rencana=buatRencanaGabung(normalisasiGabung('json',v,{fotoBlob}));
+  const jawab=await dialogGabung('Update Sistem — file lama (data saja)',
+    rencana,'File lama ini hanya membawa data, tanpa akun: '+
+    v.observasi.length+' titik, '+
+    (Array.isArray(v.manajemen)?v.manajemen.length:0)+
+    ' evaluasi manajemen. Akun di perangkat ini tidak berubah. '+
+    '⚠️ Timpa Semua mengganti seluruh data dengan isi file.');
+  if(!jawab.pilihan)return;
+  try{
+    const hasil=await terapkanDataUpdateObs(v,[],jawab.pilihan,jawab.dipilih,rencana);
+    const pelaku=currentUser();
+    addLog('Backup','Update Sistem file lama diterapkan',
+      (jawab.pilihan==='timpa'?'Timpa Semua':'Gabungkan Data')+' dari '+
+      sumber+': +'+hasil.tambah+' baru, '+hasil.perbarui+
+      ' diperbarui, '+hasil.hapus+' dihapus.',
+      pelaku?{}:{username:'-',nama:'Layar login',jabatan:'-'});
+    applyAuthGate();
+    if(currentUser())showScreen('beranda');
+    toast('✅ Data dari file lama masuk: +'+hasil.tambah+' baru, '+
+      hasil.perbarui+' diperbarui, '+hasil.hapus+' dihapus.');
+  }catch(e){toast('Update Sistem gagal: '+(e&&e.message?e.message:e))}}
+function pilihUpdateSistemObs(){
+  const u=currentUser();
+  if(u&&isLihat()){
+    toast('🔒 Akun Lihat saja tidak bisa Update Sistem (mengimpor akun + data).');
+    return}
+  if(photoBusy){toast('Tunggu pemrosesan foto selesai.');return}
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.json,application/json';
+  inp.style.display='none';document.body.appendChild(inp);
+  inp.addEventListener('change',async()=>{
+    const file=inp.files&&inp.files[0];inp.remove();
+    if(!file)return;
+    let paket;
+    try{paket=JSON.parse(await file.text())}
+    catch(e){toast('⚠️ File tidak bisa dibaca. Pilih file JSON Ambil Update Observasi Sistem.');return}
+    const sumber=file.name||'file update';
+    if(paket&&paket.jenis===FORMAT_UPDATE_OBS){
+      if(paket.app&&paket.app!=='observasi-sistem'){
+        toast('⚠️ File ini untuk sistem lain ('+paket.app+'), ditolak. '+
+          'Pilih file Ambil Update Observasi Sistem.');return}
+      await pratinjauUpdateSistemObs(paket,sumber);return}
+    if(paket&&paket.format===FORMAT_FILE_AKUN_OBS){
+      await pratinjauImporAkunObs(paket,sumber);return}
+    if(paket&&Array.isArray(paket.observasi)&&paket.identitas&&
+       (!paket.format||paket.format==='observasi-agrocore-v1')){
+      await pratinjauDataLamaObs(paket,sumber);return}
+    toast('⚠️ File ini bukan file Observasi Sistem (sistem lain / format '+
+      'tidak dikenal), ditolak. Pilih file Ambil Update, cadangan JSON, '+
+      'atau file akun Observasi Sistem.')});
+  inp.click()}
+$('ambilUpdateBtn').onclick=ambilUpdateObs;
+$('updateSistemBtn').onclick=pilihUpdateSistemObs;
+$('loginUpdateSistemBtn').onclick=pilihUpdateSistemObs;
+applyAksesUI();
 </script>
 <script>
 if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');const check=()=>reg.update().catch(()=>{});check();setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage({type:'SKIP_WAITING'});});});}catch(e){}});}
