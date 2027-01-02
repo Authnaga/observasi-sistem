@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Observasi Sistem</title>
-<meta name="app-version" content="1.6.15">
+<meta name="app-version" content="1.6.16">
 <meta name="theme-color" content="#14432c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1315,7 +1315,7 @@ label.f>span.pwrow{display:flex;gap:8px}
   </main>
 
   <nav class="bottomnav" id="bottomNav">
-    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.15</span></span></div>
+    <div class="sidebrand deskonly"><span class="slogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-8 0-4 3-8 7-10 4 2 7 6 7 10 0 5-3 8-7 8Z"/><path d="M12 21V9"/></svg></span><span><b>Observasi Sistem</b><small>Agronomi &amp; Manajemen Kebun</small><span class="sver">v1.6.16</span></span></div>
     <button data-nav="beranda" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Beranda</button>
     <button data-nav="persiapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>Persiapan</button>
     <button data-nav="titik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Titik</button>
@@ -1334,7 +1334,7 @@ label.f>span.pwrow{display:flex;gap:8px}
       <div class="badge">AGRONOMI &amp; MANAJEMEN · OFFLINE</div>
       <small>Sistem Observasi Agronomi &amp; Manajemen Kebun</small>
       <h1>Masuk Observasi Sistem</h1>
-      <p>Observasi Sistem <b id="loginVersion">v1.6.15</b> - observasi agronomi dan evaluasi manajemen kebun</p>
+      <p>Observasi Sistem <b id="loginVersion">v1.6.16</b> - observasi agronomi dan evaluasi manajemen kebun</p>
     </div>
     <form class="logincard" id="loginForm" autocomplete="on">
       <div class="loginerr" id="loginError" role="alert"></div>
@@ -1408,7 +1408,7 @@ label.f>span.pwrow{display:flex;gap:8px}
    04 per unsur defisiensi, 09 per pokok generatif (10 tetap dokumentasi umum).
    Foto asli bersih di IndexedDB; watermark hanya salinan unduhan/ZIP laporan. */
 const KEY='agro_observasi_2026_12_09_v1';
-const APP_VERSION='1.6.15';
+const APP_VERSION='1.6.16';
 const APP_BUILD='2026-12-22';
 let suppressChangeStamp=false;
 const $=id=>document.getElementById(id);
@@ -8461,7 +8461,7 @@ if(currentUser()){renderAkun();handleLogHash()}
 
 <script>
 'use strict';
-/* ---------- Ambil Update + Update Sistem (v1.6.15) ----------
+/* ---------- Ambil Update + Update Sistem (v1.6.16) ----------
    Satu JSON jenis "update-akun-data": SEMUA akun (termasuk admin,
    kredensial hash cara File Akun lama: salt+passHash, bukan kata
    sandi mentah) + semua data bersama (format exportData lama) +
@@ -8789,5 +8789,29 @@ applyAksesUI();
 </script>
 <script>
 if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');const check=()=>reg.update().catch(()=>{});check();setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage({type:'SKIP_WAITING'});});});}catch(e){}});}
-</script></body>
+</script>
+<style id="tema-menyeluruh-v2">
+/* Tema menyeluruh (1 Jan 2027): header, nav, logo, ikon ikut tema terpilih.
+   Khusus layar; kop laporan cetak tidak berubah. */
+@media screen{
+ header,.topbar,header.top,.appbar,.topbar-in,.hero,.loginhero,.pv-head,aside{
+  background:linear-gradient(135deg,var(--primary,var(--green,#14532d)),var(--primary-2,var(--green2,#1d6b45)))!important;
+  color:#fff!important}
+ header *, .topbar *, header.top *{border-color:rgba(255,255,255,.35)}
+ .sidebrand,.loginLogo,.logo{color:#fff!important}
+ .sidebrand span,.sidebrand small{color:rgba(255,255,255,.82)!important}
+ nav.bottom,.bottomnav{
+  background:linear-gradient(135deg,var(--primary,var(--green,#14532d)),var(--primary-2,var(--green2,#1d6b45)))!important}
+ nav.bottom button,.bottomnav button{color:rgba(255,255,255,.85)!important;background:transparent}
+ nav.bottom button.on,.bottomnav button.on,nav.bottom button.aktif,.bottomnav button.aktif{color:#fff!important}
+ nav.side button.on{background:var(--primary,var(--green,#14532d))!important;color:#fff!important}
+ .navGrup{color:var(--accent-text,var(--primary,#14532d))!important}
+ nav button.aktif{background:var(--primary,var(--green,#14532d))!important;color:#fff!important}
+ .icon,.ic,.ikon,[class*="icon-"],[class*="-icon"]{color:var(--primary,var(--green,#14532d))}
+ header svg,.topbar svg,nav.bottom svg,.bottomnav svg,nav.side svg{color:inherit}
+ button svg,a svg{color:inherit}
+ .logoutbtn{color:var(--primary,var(--green,#14532d))!important}
+}
+</style>
+</body>
 </html>
